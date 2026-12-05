@@ -1,0 +1,2 @@
+{ "name": "Sugar & Salt sales", "short_name": "S&S sales", "start_url": "./", "display": "standalone", "background_color": "#0F0F0E", "theme_color": "#0F0F0E",
+  "icons": [{ "src": "icon.png", "sizes": "144x144", "type": "image/png" }] }
