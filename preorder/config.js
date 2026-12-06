@@ -2,5 +2,7 @@
 // read the pre-order menu and an order whose code you already have. Same values as reports/web/report.js.
 window.SSPre = {
   url: 'https://pubrkjkhjfvtoxmvoclu.supabase.co',
-  key: 'sb_publishable_FngnHUpUDsnC29QFyawY-g_VPfZFenx'
+  key: 'sb_publishable_FngnHUpUDsnC29QFyawY-g_VPfZFenx',
+  // the payment function's address: Supabase gave it the slug 'clever-function' (its display name is preorder)
+  fn: 'https://pubrkjkhjfvtoxmvoclu.supabase.co/functions/v1/clever-function'
 };
