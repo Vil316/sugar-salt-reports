@@ -249,7 +249,11 @@ async function pay() {
     const r = await call({ action: 'place', order });
     remember(r.token, M.day);
     localStorage.setItem('ss-who', JSON.stringify({ fn: order.first_name, ini: order.initial }));
-    location.href = r.url;     // SumUp's secure page; it sends them back to #paid=<token>
+    if (!r.checkout_id && r.url) { location.href = r.url; return; }   // older payment function: SumUp's own page
+    S.paying = { token: r.token, checkout: r.checkout_id, total: r.total };
+    S.busy = false;
+    show('pay');
+    mountCard();
   } catch (e) {
     S.busy = false;
     const it = e.detail && ALL[String(e.detail).split(' ')[1]];
@@ -260,6 +264,35 @@ async function pay() {
     if (e.code === 'slot_full') $('slots').scrollIntoView({ block: 'center', behavior: 'smooth' });
   }
   renderBar();
+}
+// SumUp's card form, inside our page. SumUp checks the card (and any bank check, 3-D Secure) in its own frame.
+function loadSdk() {
+  return new Promise((ok, no) => {
+    if (window.SumUpCard) return ok();
+    const t = document.createElement('script'); t.src = CFG.sdk || 'https://gateway.sumup.com/gateway/ecom/card/v2/sdk.js';
+    t.onload = () => ok(); t.onerror = () => no(new Error('sdk')); document.head.appendChild(t);
+  });
+}
+async function mountCard() {
+  const P = S.paying; if (!P) return;
+  $('tot3').textContent = gbp(P.total);
+  $('sumup-card').innerHTML = '<div class="note" style="border:0">Loading the card form</div>';
+  try { await loadSdk(); } catch (e) { $('sumup-card').innerHTML = '<div class="note req" style="border:0">Can\'t load the card form. Check your signal and try again.</div>'; return; }
+  $('sumup-card').innerHTML = '';
+  S.card = window.SumUpCard.mount({
+    id: 'sumup-card', checkoutId: P.checkout, currency: 'GBP', locale: 'en-GB', amount: (P.total / 100).toFixed(2), showFooter: false,
+    onResponse: (type) => {
+      if (type === 'success') { const t = P.token; S.paying = null; openOrder(t, true); }
+      else if (type === 'fail') msg('The payment didn\'t go through. No money was taken. Try again or use another card.');
+      else if (type === 'error') msg('SumUp couldn\'t take that payment. Check the card details and try again.');
+    }
+  });
+}
+async function leavePay() {
+  const P = S.paying; S.paying = null;
+  try { if (S.card && S.card.unmount) S.card.unmount(); } catch (e) { /* gone */ }
+  S.card = null; show('details');
+  if (P) { try { await call({ action: 'cancel', token: P.token }); } catch (e) { /* frees itself after 35 min */ } refresh(true); }
 }
 function msg(t) { const e = $('err'); e.textContent = t; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); clearTimeout(msg.h); msg.h = setTimeout(() => e.classList.remove('on'), 6000); }
 
@@ -278,6 +311,7 @@ function show(v, token) {
   if (v === 'menu' || v === 'home') { renderCats(); renderTiles(); renderPanel(); renderHome(); }
   if (v === 'details') renderDetails();
   if (v === 'done') renderDone();
+  if (v === 'pay' && !S.paying) { show('details'); return; }
   renderBar();
   const h = v === 'done' ? 'order=' + token : v;
   if (location.hash.slice(1) !== h) history.replaceState(null, '', '#' + h);
@@ -316,6 +350,7 @@ document.addEventListener('click', e => {
   else if (b.id === 'bk') { show(count() ? 'details' : 'menu'); }
   else if (b.id === 'go') { if (S.view === 'menu' || S.view === 'home') show('details'); else if (S.view === 'details') pay(); }
   else if (b.id === 'cancel') cancel();
+  else if (b.id === 'payback') leavePay();
 });
 ['fn', 'ini'].forEach(id => $(id).addEventListener('input', renderBar));
 
@@ -328,7 +363,7 @@ async function cancel() {
   $('cancel').disabled = false; renderDone();
 }
 let lastLoad = 0;
-async function refresh() { if (Date.now() - lastLoad < 20000) return; lastLoad = Date.now(); try { await loadMenu(); renderAll(); } catch (e) { /* offline: keep showing */ } }
+async function refresh(now) { if (!now && Date.now() - lastLoad < 20000) return; lastLoad = Date.now(); try { await loadMenu(); renderAll(); } catch (e) { /* offline: keep showing */ } }
 
 async function start() {
   try { const w = JSON.parse(localStorage.getItem('ss-who') || 'null'); if (w) { $('fn').value = w.fn || ''; $('ini').value = w.ini || ''; } } catch (e) { /* none */ }

@@ -368,3 +368,6 @@ body:not(.ready) .view,body:not(.ready) .foot2{display:none}
 .paybig.busy{opacity:.75}
 .v-done .bar,.v-home .bar:not(.on){visibility:hidden}
 .closed .hb,.closed #popbox{display:none}
+/* SumUp's card form sits on a light panel so its own fields read clearly */
+#v-pay .card{background:#fff;color:#1a1a1a;padding:6px 4px;min-height:120px;border-top:1px solid var(--ln)}
+#v-pay .card .note{color:#555}
