@@ -281,6 +281,7 @@ async function mountCard() {
   $('sumup-card').innerHTML = '';
   S.card = window.SumUpCard.mount({
     id: 'sumup-card', checkoutId: P.checkout, currency: 'GBP', locale: 'en-GB', amount: (P.total / 100).toFixed(2), showFooter: false,
+    ...(CFG.googlePay ? { googlePay: CFG.googlePay } : {}),   // {merchantId, merchantName} from Google's Pay console
     onResponse: (type) => {
       if (type === 'success') { const t = P.token; S.paying = null; openOrder(t, true); }
       else if (type === 'fail') msg('The payment didn\'t go through. No money was taken. Try again or use another card.');
