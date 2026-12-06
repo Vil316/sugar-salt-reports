@@ -250,7 +250,7 @@ async function pay() {
     remember(r.token, M.day);
     localStorage.setItem('ss-who', JSON.stringify({ fn: order.first_name, ini: order.initial }));
     if (!r.checkout_id && r.url) { location.href = r.url; return; }   // older payment function: SumUp's own page
-    S.paying = { token: r.token, checkout: r.checkout_id, total: r.total };
+    S.paying = { token: r.token, checkout: r.checkout_id, url: r.url, total: r.total };
     S.busy = false;
     show('pay');
     mountCard();
@@ -276,6 +276,7 @@ function loadSdk() {
 async function mountCard() {
   const P = S.paying; if (!P) return;
   $('tot3').textContent = gbp(P.total);
+  $('wallet').hidden = !P.url; if (P.url) $('wallet').href = P.url;   // SumUp's page, same tab; its success button brings them back
   $('sumup-card').innerHTML = '<div class="note" style="border:0">Loading the card form</div>';
   try { await loadSdk(); } catch (e) { $('sumup-card').innerHTML = '<div class="note req" style="border:0">Can\'t load the card form. Check your signal and try again.</div>'; return; }
   $('sumup-card').innerHTML = '';
@@ -288,6 +289,11 @@ async function mountCard() {
       else if (type === 'error') msg('SumUp couldn\'t take that payment. Check the card details and try again.');
     }
   });
+}
+// Paid on SumUp's own page (Apple Pay / Google Pay) and came back without its button: look it up.
+async function payCheck() {
+  const P = S.paying; if (!P || S.view !== 'pay') return;
+  try { const o = await call({ action: 'check', token: P.token }); if (o && o.order && o.order.status === 'paid') { S.paying = null; openOrder(P.token, true); } } catch (e) { /* try again next time */ }
 }
 async function leavePay() {
   const P = S.paying; S.paying = null;
@@ -373,12 +379,14 @@ async function start() {
   try { const b = JSON.parse(localStorage.getItem('ss-basket') || 'null'); if (b && b.day === M.day) Object.keys(b.q || {}).forEach(k => { if (ALL[bid(k)]) S.q[k] = b.q[k]; }); } catch (e) { /* none */ }
   document.body.classList.add('ready');
   renderBand(); renderSlots2();
-  const h = location.hash.slice(1);
-  if (h.startsWith('paid=')) openOrder(h.slice(5), true);
+  const h = location.hash.slice(1), back = new URLSearchParams(location.search).get('paid');
+  if (back) { history.replaceState(null, '', location.pathname); openOrder(back, true); }   // back from SumUp's page
+  else if (h.startsWith('paid=')) openOrder(h.slice(5), true);
   else if (h.startsWith('order=')) openOrder(h.slice(6), false);
   else show(['home', 'menu', 'details'].includes(h) ? h : 'home');
   setInterval(() => { renderBand(); if (S.view === 'home' || S.view === 'menu') refresh(); }, 30000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { refresh(); payCheck(); } });
+  window.addEventListener('pageshow', (e) => { if (e.persisted) payCheck(); });
 }
 window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (['home', 'menu', 'details'].includes(h) && h !== S.view) show(h); });
 start();

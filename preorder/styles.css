@@ -371,3 +371,5 @@ body:not(.ready) .view,body:not(.ready) .foot2{display:none}
 /* SumUp's card form sits on a light panel so its own fields read clearly */
 #v-pay .card{background:#fff;color:#1a1a1a;padding:6px 4px;min-height:120px;border-top:1px solid var(--ln)}
 #v-pay .card .note{color:#555}
+#v-pay .wallet{display:block;background:#000;color:#fff;text-align:center;font-weight:600;font-size:17px;line-height:52px;height:52px;border:1px solid var(--ln);text-decoration:none;cursor:pointer}
+#v-pay .wallet[hidden]{display:none}
