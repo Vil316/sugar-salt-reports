@@ -1,0 +1,91 @@
+/* Sugar & Salt menu page, built like the till: tab colours, Fraunces names, Plex Mono prices, filled bars for what is
+   chosen, hairlines, square corners, no shadows. One thing on screen at a time: tab, then section, then its items. */
+[hidden]{display:none!important}
+body{padding-bottom:calc(env(safe-area-inset-bottom) + 72px)}
+.cap,.add,.link,.backbtn,.cap2,#upd{font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase}
+/* header: the till's typed S&S mark and its saved square */
+.top{padding:12px 18px 10px;border-bottom:1px solid var(--ln)}
+.brand{display:flex;align-items:baseline}
+.brand b{font:600 24px/1 var(--serif);letter-spacing:-.02em}
+.brand b em{font-style:normal;color:var(--ac)}
+.brand span{font:500 11px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-left:12px}
+#refresh{gap:8px;min-height:40px;color:var(--mu)}
+#refresh .sq{width:7px;height:7px;background:var(--ac)}
+#refresh.off .sq{background:var(--bad)}
+#refresh.spin .sq{animation:blink .8s steps(2) infinite}
+@keyframes blink{50%{opacity:.2}}
+#upd{color:var(--mu);letter-spacing:.06em}
+/* till tabs: coloured names, the chosen one filled, like the till's left rail */
+.mtabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:0;border-bottom:1px solid var(--ln)}
+.mtabs button{min-height:56px;margin:0;padding:0 2px;border:0;border-right:1px solid var(--ln);color:var(--c);font:600 14px/1.1 var(--serif);letter-spacing:-.01em}
+.mtabs button:last-child{border-right:0}
+.mtabs button.on{background:var(--c);color:var(--on)}
+/* sections / sets / lists: the till's subcategory bar */
+.subs{display:flex;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--ln)}
+.subs::-webkit-scrollbar{display:none}
+.subs button{flex:1 0 auto;min-height:52px;padding:0 18px;border-right:1px solid var(--ln);color:#8E897F;font:600 16px/1 var(--serif);letter-spacing:-.01em;white-space:nowrap;text-align:left}
+.subs button.on{background:var(--ac);color:var(--on)}
+.subs button.plus{flex:0 0 52px;padding:0;text-align:center;border-right:0;color:var(--ac);font:400 22px var(--mono)}
+/* rows: item name in the till's serif, price in mono in the tab colour */
+.row{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:8px 18px;border-bottom:1px solid var(--ln);text-align:left}
+.row b{flex:1;font:600 18px/1.2 var(--serif);letter-spacing:-.015em}
+.row em{font:500 10px var(--mono);font-style:normal;letter-spacing:.14em;text-transform:uppercase;color:var(--warn);white-space:nowrap}
+.row em.out{color:var(--bad)}
+.row em.mu{color:var(--mu);letter-spacing:.06em}
+.row .p{font:500 17px var(--mono);color:var(--ac);white-space:nowrap}
+button.row:active{background:var(--s1)}
+.row .back,.row .x{min-height:40px;padding:0 0 0 14px;font:500 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ac);white-space:nowrap}
+.row .x{color:var(--dim)}
+.gone .row b{color:var(--mu)}
+.add{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:0 18px;color:var(--ac);border-bottom:1px solid var(--ln)}
+.add i{font:400 20px/1 var(--mono);font-style:normal}
+.link{display:block;width:100%;min-height:52px;padding:0 18px;color:var(--dim);text-align:left}
+.form .link{padding:0;min-height:44px;color:var(--ac);margin:0 0 4px}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:1px;margin:18px 18px 0;background:var(--ln);border:1px solid var(--ln)}
+.tools button{min-height:52px;background:var(--bg);font-weight:500}
+.tools button:disabled{color:var(--ln);cursor:default}
+.hint{color:var(--dim);font-size:13px;padding:12px 18px 0;margin:0}
+.cap2{color:var(--dim);padding:28px 18px 10px;margin:0;border-bottom:1px solid var(--ln)}
+.bad{color:var(--bad)!important}
+.bad:disabled{color:var(--ln)!important}
+/* the item screen */
+.form{padding:6px 18px 24px}
+.backbtn{display:flex;align-items:center;gap:8px;min-height:44px;color:var(--ac)}
+.backbtn i{font:400 18px/1 var(--sans);font-style:normal}
+.form h2{font:600 30px/1.1 var(--serif);letter-spacing:-.025em;margin:6px 0 22px}
+.form label{display:block;margin:0 0 16px;position:relative}
+.form label>span{display:block;font:500 10px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
+.form label>span i{font-style:normal;color:var(--ln)}
+.form input:not([type]),.form input[inputmode],.form select{width:100%;height:54px;padding:0 14px;font:500 18px var(--sans);color:var(--tx);background:var(--s1);border:1px solid var(--ln);border-radius:0;-webkit-appearance:none;appearance:none;outline:0}
+.form input:focus,.form select:focus{border-color:var(--ac)}
+.form .money b{position:absolute;left:14px;bottom:0;height:54px;display:flex;align-items:center;font:500 22px var(--mono);color:var(--mu)}
+.form .money input{padding-left:38px;font:500 22px var(--mono)}
+.form select{font-size:16px;background-image:linear-gradient(45deg,transparent 50%,var(--mu) 50%),linear-gradient(135deg,var(--mu) 50%,transparent 50%);background-position:calc(100% - 20px) 24px,calc(100% - 15px) 24px;background-size:5px 5px;background-repeat:no-repeat}
+.form .chk{display:flex;align-items:center;gap:12px;min-height:44px}
+.form .chk input{width:22px;height:22px;accent-color:var(--ac);margin:0}
+.form .chk span{color:var(--tx);font:16px var(--sans);letter-spacing:0;text-transform:none;margin:0}
+.form .note{color:var(--warn);font-size:13px;margin:-8px 0 16px}
+.btns{display:flex;gap:1px;margin-top:20px}
+.btns button{flex:1;min-height:56px;padding:0 16px;background:var(--s1);font-weight:500}
+.btns button.go{background:var(--ac);color:var(--on);font-weight:600;font-size:17px}
+.btns.two{display:grid;grid-template-columns:1fr 1fr;gap:1px;margin-top:24px;background:var(--ln);border:1px solid var(--ln)}
+.btns.two button{background:var(--bg)}
+.btns.two button.on{background:var(--bad);color:var(--on)}
+.btns button.sure{background:var(--bad)!important;color:var(--on)!important}
+.addc{display:flex;gap:1px;padding:16px 18px 0}
+.addc input{flex:1;height:54px;padding:0 14px;font:16px var(--sans);color:var(--tx);background:var(--s1);border:1px solid var(--ln);border-radius:0;outline:0}
+.addc input:focus{border-color:var(--ac)}
+.addc button{padding:0 22px;color:var(--on);background:var(--ac);font-weight:600}
+.log{margin:0}
+.log td{padding:12px 18px 12px 0;border-top:0;border-bottom:1px solid var(--ln)}
+.log td:first-child{padding-left:18px}
+.log td.n{width:auto;white-space:nowrap;vertical-align:top;font:12px var(--mono);color:var(--dim)}
+.log td b{font-weight:600}
+.log td.r{color:var(--mu);font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+/* bottom bar: the till's bottom bar, chosen one in cream */
+.bnav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);max-width:760px;margin:0 auto;background:var(--bg);border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom);z-index:4}
+.bnav button{min-height:58px;color:var(--mu);font-weight:500;font-size:15px;border-right:1px solid var(--ln)}
+.bnav button:last-child{border-right:0}
+.bnav button.on{background:var(--tx);color:var(--on)}
+#toast{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 70px);max-width:736px;margin:0 auto;padding:16px 18px;background:var(--tx);color:var(--on);font-weight:500;z-index:5}
+#toast.bad{background:var(--bad)}

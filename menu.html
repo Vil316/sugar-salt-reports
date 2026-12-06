@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0F0F0E">
+<title>Sugar &amp; Salt menu</title>
+<link rel="stylesheet" href="report.css">
+<link rel="stylesheet" href="menu.css">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="robots" content="noindex">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><b>S<em>&amp;</em>S</b><span>Menu</span></div>
+  <button id="refresh" aria-label="Refresh"><i class="sq"></i><span id="upd">Loading</span></button>
+</header>
+<nav class="tabs mtabs" id="tabs"></nav>
+<nav class="subs" id="subs" hidden></nav>
+<main id="main"></main>
+<section id="keybox" hidden>
+  <h2>Menu key</h2>
+  <p>Type the menu key once. It stays on this phone.</p>
+  <form id="keyform"><input id="keyin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Menu key"><button>Open</button></form>
+  <p id="keyerr" class="err"></p>
+</section>
+<nav class="bnav" id="bnav" hidden></nav>
+<div id="toast" hidden></div>
+<script src="menu.js"></script>
+</body>
+</html>
