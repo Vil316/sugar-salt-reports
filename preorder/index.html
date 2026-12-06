@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F0F0E">
+<title>Sugar &amp; Salt · School lunch</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+<header class="box site" id="site">
+  <button class="mk" data-go="home" aria-label="Sugar &amp; Salt home"><span class="mark">S<i>&amp;</i>S</span></button>
+  <nav class="nv"><button data-go="home" data-nav="home">Home</button><button data-go="menu" data-nav="menu">Menu</button></nav>
+  <div class="clock"><em></em><span id="clk"></span></div>
+  <button class="bk" id="bk"><span class="cap">Order</span><b id="bkn">0</b><span id="bkt" class="bkt"></span></button>
+</header>
+
+<div class="box load" id="load"><span class="cap">Loading the menu</span></div>
+<div class="box err" id="err"></div>
+
+<section class="view" id="v-home">
+  <div class="box mine" id="mine"></div>
+  <div class="hero">
+    <div class="box hl">
+      <span class="cap">School lunch pre-order · Dundee</span>
+      <h1 id="hh">Order before <span class="cut-t">10:30</span>.<br>Collect it hot at lunch.</h1>
+      <p>Pick your food on your phone, pay by card, then show the QR code at the counter. Your order is boxed and waiting.</p>
+      <div class="hb"><button class="cta" data-go="menu"><b>Start your order</b><span>→</span></button></div>
+    </div>
+    <div class="box cut hs">
+      <span class="cap" id="dayt"></span>
+      <h2 id="h1"></h2>
+      <p id="sub"></p>
+      <div class="trk"><i id="ti"></i><s></s></div>
+      <div class="trkl"><span class="cap">Opens 07:00</span><span class="cap" id="left" style="color:var(--tx)"></span><span class="cap">Closes <span class="cut-t">10:30</span></span></div>
+      <div class="slots2" id="slots2"></div>
+    </div>
+  </div>
+  <div class="steps">
+    <div class="box st"><span class="cap" style="color:#A2C27A">Before <span class="cut-t">10:30</span></span><b>Pick your lunch</b><p>Chips, loaded chips, pies, wraps, burgers and cans. Every item shows its allergens.</p></div>
+    <div class="box st"><span class="cap" style="color:#E9BC52">On your phone</span><b>Pay by card</b><p>Apple Pay, Google Pay or card, through SumUp. Kids' cards like GoHenry work too.</p></div>
+    <div class="box st"><span class="cap" style="color:#86B7EA">At your time</span><b>Show the QR code</b><p>One scan on our till and it's yours. No queue, no cash.</p></div>
+  </div>
+  <div class="box" id="popbox">
+    <div class="lab"><b>Popular at lunch</b><button class="cap lk" data-go="menu">Full menu →</button></div>
+    <div class="tiles pop4" id="popular"></div>
+  </div>
+  <div class="two2">
+    <div class="box st"><span class="cap">Allergies</span><b>Allergies</b><p>Tap any item to see what it contains. Got an allergy? Please order in the shop for now, not online.</p></div>
+    <div class="box st"><span class="cap">Opening hours</span><b>School days</b><p class="hrs" id="hrs"></p></div>
+  </div>
+</section>
+
+<section class="view" id="v-menu">
+  <div class="box mstrip"><span class="cap" id="mst"></span><span class="cap" id="mleft" style="color:var(--tx)"></span></div>
+  <div class="mgrid">
+    <div class="box cats" id="cats"></div>
+    <div class="mmain">
+      <div class="box tiles" id="tiles"></div>
+      <div class="box" id="panel"></div>
+      <p class="fine">Everything is cooked in one small kitchen that handles all 14 allergens.</p>
+    </div>
+    <aside class="box obox" id="obox"></aside>
+  </div>
+</section>
+
+<section class="view" id="v-details">
+  <div class="box nav"><button class="back" data-go="menu">← Menu</button><h2>Your order</h2><span class="cap">Step 1 of 2</span></div>
+  <div class="box">
+    <div id="lines"></div>
+    <div class="tot"><span class="cap">Total</span><b id="tot2">£0.00</b></div>
+  </div>
+  <div class="box" id="ups"></div>
+  <div class="box">
+    <div class="lab"><b>Collect at</b><span class="cap" id="sday"></span></div>
+    <div class="seg" id="slots"></div>
+  </div>
+  <div class="box">
+    <div class="lab"><b>Who's collecting?</b><span class="cap">First name only</span></div>
+    <div class="f2">
+      <div class="fld"><label class="cap" for="fn">First name</label><input type="text" id="fn" autocomplete="given-name" maxlength="24" autocapitalize="words"></div>
+      <div class="fld"><label class="cap" for="ini">Initial</label><input type="text" id="ini" maxlength="1" autocomplete="off" autocapitalize="characters"></div>
+    </div>
+  </div>
+  <div class="box">
+    <div class="lab"><b>Any allergies?</b><span class="cap">Asked every order</span></div>
+    <div class="seg c2" id="alg"><button data-a="no">No</button><button data-a="yes">Yes</button></div>
+    <div class="note req" id="ahint">Choose one to carry on.</div>
+    <div class="ayes" id="ayes">
+      <div class="stop"><b>Please order in the shop</b><p>We can't take online orders for anyone with an allergy yet. Come to the counter and we'll go through what's safe for you.</p></div>
+    </div>
+  </div>
+  <div class="box">
+    <div class="lab"><b>Before you pay</b></div>
+    <div class="rule"><span class="cap">Collect</span><p>Show the QR code at the counter at your time. It's made fresh for then.</p></div>
+    <div class="rule"><span class="cap">Cancel</span><p>Cancel before <span class="cut-t">10:30</span> on the day for a full refund.</p></div>
+    <div class="rule"><span class="cap">No-show</span><p>Not collected by the end of lunch means no refund. The food can't be kept.</p></div>
+    <div class="rule"><span class="cap">Privacy</span><p>We keep only first name and initial, and delete orders after 30 days.</p></div>
+    <button class="agree" id="agree"><i></i>I've read this</button>
+  </div>
+  <p class="fine">Next you pay on SumUp's secure page, then come straight back here for your QR code.</p>
+  <div class="spacer"></div>
+</section>
+
+<section class="view" id="v-done">
+  <div id="dtop"></div>
+  <div class="box" id="dbox">
+    <div class="qr" id="qr"></div>
+    <dl class="kv" id="dkv" style="margin:0"></dl>
+  </div>
+  <p class="fine" id="dnote" style="font-size:14px;color:var(--mu)">Show this at the counter. One scan on the till and it's yours. Screenshot it in case there's no signal.</p>
+  <div class="acts" id="dacts"><button id="cancel">Cancel order</button><button data-go="menu" id="again">New order</button></div>
+  <p class="fine cmsg" id="cmsg"></p>
+  <div style="height:30px"></div>
+</section>
+
+<footer class="foot2">
+  <div class="box fbox">
+    <span class="mark">S<i>&amp;</i>S</span>
+    <p>Sugar &amp; Salt, Dundee. Card payments by SumUp; we never see card details. We keep only a first name and initial, and delete orders after 30 days.</p>
+  </div>
+</footer>
+</div>
+
+<div class="bar" id="bar"><div class="in">
+  <button class="paybig" id="go"><b id="gol">Continue</b><span><small id="bcount">0 items</small><span id="btot">£0.00</span></span></button>
+</div></div>
+<script src="config.js"></script>
+<script src="qrcode.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
