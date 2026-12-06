@@ -16,6 +16,11 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-off
 .top{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 6px}
 .brand b{font:600 22px/1 var(--serif);letter-spacing:-.01em}
 .brand span{color:var(--mu);margin-left:10px;font-size:15px}
+/* Sales | Menu switch beside the name: the page you are on is bright and underlined */
+.brand{display:flex;align-items:baseline}
+.pg{display:flex;margin-left:6px}
+.pg a{font:500 11px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mu);text-decoration:none;padding:10px 0 6px;margin-left:12px;border-bottom:2px solid transparent}
+.pg a.on{color:var(--tx,#f3ede2);border-bottom-color:var(--ac)}
 #refresh{display:flex;align-items:center;gap:8px;min-height:44px;color:var(--mu);font-size:13px}
 #refresh i{font-style:normal;font-size:20px;color:var(--tx)}
 #refresh.spin i{animation:spin 1s linear infinite}
