@@ -90,3 +90,30 @@ td small{display:block;color:var(--mu);font-size:13px}
 #keyform input{flex:1;height:48px;padding:0 12px;font:16px var(--mono);color:var(--tx);background:var(--s1);border:1px solid var(--ln);border-radius:0}
 #keyform button{padding:0 20px;background:var(--ac);color:var(--on);font-weight:600}
 .foot{padding:28px 18px 0;color:var(--dim);font-size:13px}
+/* On the till now: the order open in the till's order panel, above the day's takings */
+#live{padding:18px 18px 20px;border-bottom:1px solid var(--ln)}
+.lvh{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.lvh h2{font:600 22px/1.15 var(--serif);margin:0}
+.lvh .st{font:500 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mu);white-space:nowrap}
+.lvh .st.on{color:var(--ac)}
+.lvh .st.off{color:var(--warn)}
+.lvh .st i{display:inline-block;width:7px;height:7px;background:var(--ac);margin-right:7px;vertical-align:1px;animation:lvp 2s ease-in-out infinite}
+@keyframes lvp{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.lvh .st i{animation:none}}
+.lvm{color:var(--mu);font:13px var(--mono);margin:12px 0 2px}
+.lvl td{padding:9px 0}
+.lvl td.q{width:30px;font:500 15px var(--mono);color:var(--mu)}
+.lvx{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-top:1px solid var(--ln);color:var(--mu);font-size:14px}
+.lvx span:last-child{font-family:var(--mono);text-align:right}
+.lvx .nt{font-family:var(--sans);color:var(--tx)}
+.lvt{display:flex;justify-content:space-between;align-items:baseline;padding-top:10px;border-top:1px solid var(--tx)}
+.lvt span{color:var(--mu)}
+.lvt b{font:600 34px/1 var(--serif);letter-spacing:-.02em}
+.lve{color:var(--mu);margin:12px 0 0}
+.lvhd{margin-top:18px}
+.lvhd h3{font:500 12px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mu);margin:0 0 4px}
+.lvhd h3 span{margin-left:8px;color:var(--tx)}
+.hrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;padding:9px 0;border-top:1px solid var(--ln)}
+.hrow .n{font:13px var(--mono);color:var(--dim);padding-top:2px}
+.hrow .r{font-family:var(--mono)}
+.hrow small{display:block;color:var(--mu);font-size:13px}

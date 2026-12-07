@@ -181,13 +181,59 @@
   });
   $('keyform').addEventListener('submit', function (e) {
     e.preventDefault(); var v = $('keyin').value.trim(); if (!v) return;
-    store('ssrKey', v); $('keybox').hidden = true; load(true);
+    store('ssrKey', v); $('keybox').hidden = true; load(true); liveLoad();
   });
   document.addEventListener('visibilitychange', function () { if (!document.hidden && repKey()) { if (midnight(new Date()) !== midnight(st.got || Date.now()) && st.p === 'day') st.at = midnight(new Date()); load(); } });
   setInterval(function () { if (!document.hidden && repKey() && !st.busy) load(true); }, 120000);
 
+
+  /* Live: the order open on the till right now (till_live, read with the same report key). Only on today's Day page,
+     asked for every 5 seconds while the page is on screen. It is never counted in any total. */
+  var lv = { d: null, at: 0, skew: 0, busy: false, err: false };
+  function liveOn() { return st.p === 'day' && st.at === midnight(new Date()) && !!repKey(); }
+  function liveLoad() {
+    if (!liveOn() || document.hidden || lv.busy) { liveRender(); return; }
+    lv.busy = true;
+    fetch(SB.url + '/rest/v1/rpc/till_live', { method: 'POST', headers: { apikey: SB.key, Authorization: 'Bearer ' + SB.key, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_till: SB.till, p_key: repKey() }) })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (rows) { var x = rows && rows[0]; lv.d = x ? x.data : null; lv.at = x ? Date.parse(x.updated_at) : 0; lv.skew = x ? Date.now() - Date.parse(x.now) : 0; lv.err = false; })
+      .catch(function () { lv.err = true; })
+      .then(function () { lv.busy = false; liveRender(); });
+  }
+  function ago(ms) { var s = Math.max(0, Math.round(ms / 1000)); return s < 60 ? s + 's' : s < 3600 ? Math.floor(s / 60) + ' min' : Math.floor(s / 3600) + ' h'; }
+  function liveLines(ls) {
+    return '<table class="lvl">' + ls.map(function (l) { return '<tr><td class="q">' + l.q + '</td><td>' + esc(l.n) + (l.sub ? '<small>' + esc(l.sub) + '</small>' : '') + '</td><td class="r">' + fmt(l.amt) + '</td></tr>'; }).join('') + '</table>';
+  }
+  function liveRender() {
+    var box = $('live');
+    if (!liveOn()) { box.hidden = true; return; }
+    box.hidden = false;
+    var d = lv.d, now = Date.now() - lv.skew, old = !lv.at || now - lv.at > 150000;
+    var state = lv.err && !d ? '<span class="st">No signal</span>' : !d ? '<span class="st">Waiting</span>'
+      : old ? '<span class="st off">Offline since ' + hhmm(lv.at) + '</span>' : '<span class="st on"><i></i>Live</span>';
+    var h = '<div class="lvh"><h2>On the till now</h2>' + state + '</div>';
+    if (d && !old) {
+      if (d.lines && d.lines.length) {
+        var n = d.lines.reduce(function (a, l) { return a + l.q; }, 0);
+        h += '<div class="lvo"><div class="lvm">Order ' + esc(d.no) + ' · ' + n + (n === 1 ? ' item' : ' items') + (d.since ? ' · started ' + ago(now - d.since) + ' ago' : '') + '</div>'
+          + liveLines(d.lines)
+          + (d.disc ? '<div class="lvx"><span>Discount</span><span>−' + fmt(d.disc) + '</span></div>' : '')
+          + (d.note ? '<div class="lvx"><span>Note</span><span class="nt">' + esc(d.note) + '</span></div>' : '')
+          + '<div class="lvt"><span>Total</span><b>' + fmt(d.total) + '</b></div></div>';
+      } else h += '<p class="lve">Order panel is empty.</p>';
+      if (d.held && d.held.length) h += '<div class="lvhd"><h3>Held<span>' + d.held.length + '</span></h3>' + d.held.map(function (x) {
+        return '<div class="hrow"><span class="n">' + hhmm(x.t) + '</span><span class="it">' + esc(x.lines.map(function (l) { return (l.q > 1 ? l.q + '× ' : '') + l.n; }).join(', ')) + (x.note ? '<small>' + esc(x.note) + '</small>' : '') + '</span><span class="r">' + fmt(x.total) + '</span></div>'; }).join('') + '</div>';
+    }
+    box.innerHTML = h;
+  }
+  setInterval(liveLoad, 5000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) liveLoad(); });
+  document.addEventListener('click', function () { setTimeout(liveLoad, 50); });
+  window.SSLiveSet = function (d, agoMs) { lv.d = d; lv.at = Date.now() - (agoMs || 2000); lv.skew = 0; lv.err = false; liveRender(); };
+
   /* show the last copy straight away while the fresh one loads */
   try { var last = JSON.parse(store('ssrLast') || 'null'); var p0 = period(); if (last && last.ck === p0.from + '-' + p0.b) { st.rows = { sales: last.sales, got: last.got }; st.got = last.got; } } catch (e) { }
   window.SSReportSet = function (rows) { st.rows = { sales: rows, got: Date.now() }; st.got = st.rows.got; render(); };
-  load(true);
+  load(true); liveLoad();
 }
