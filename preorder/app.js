@@ -168,7 +168,7 @@ function renderBar() {
   $('btot').textContent = num(total());
   const g = $('go'); g.classList.toggle('busy', S.busy);
   if (v === 'menu' || v === 'home') { $('gol').textContent = 'Continue'; g.disabled = false; }
-  if (v === 'details') { $('gol').textContent = S.busy ? 'Opening SumUp' : 'Pay'; g.disabled = S.busy || !(S.alg === 'no' && S.agree && $('fn').value.trim() && $('ini').value.trim() && S.slot && n); }
+  if (v === 'details') { $('gol').textContent = S.busy ? 'Opening SumUp' : 'Pay'; g.disabled = S.busy || !(S.alg === 'no' && S.agree && $('fn').value.trim() && $('ini').value.trim() && /^[0-9]{4}$/.test($('pin').value) && S.slot && n); }
 }
 function renderUps() {
   const ks = Object.keys(S.q), has = c => ks.some(k => ALL[bid(k)] && CATS.find(x => x.t === c) && CATS.find(x => x.t === c).items.some(i => i.id === bid(k)));
@@ -243,7 +243,7 @@ async function openOrder(token, fresh) {
 async function pay() {
   if (S.busy) return;
   S.busy = true; renderBar();
-  const order = { first_name: $('fn').value.trim(), initial: $('ini').value.trim(), slot: S.slot, allergies: S.alg,
+  const order = { first_name: $('fn').value.trim(), initial: $('ini').value.trim(), pin: $('pin').value, slot: S.slot, allergies: S.alg,
     lines: Object.keys(S.q).map(k => ({ id: bid(k), qty: S.q[k], extras: ext(k), sauce: sau(k) || null })) };
   try {
     const r = await call({ action: 'place', order });
@@ -258,7 +258,7 @@ async function pay() {
     S.busy = false;
     const it = e.detail && ALL[String(e.detail).split(' ')[1]];
     msg({ slot_full: 'That collection time just filled up. Pick another.', sold_out: (it ? it.n : 'Something') + ' just sold out. Take it off to carry on.',
-      closed: 'Pre-orders are closed right now.', name: 'Type your first name, letters only.', initial: 'Type the first letter of your surname.',
+      closed: 'Pre-orders are closed right now.', name: 'Type your first name, letters only.', initial: 'Type the first letter of your surname.', pin: 'Pick a PIN of 4 numbers.',
       allergies: 'With an allergy, please order in the shop.' }[e.code] || 'Something went wrong. Nothing was charged. Try again.');
     try { await loadMenu(); renderAll(); } catch (x) { /* keep what we have */ }
     if (e.code === 'slot_full') $('slots').scrollIntoView({ block: 'center', behavior: 'smooth' });
@@ -360,6 +360,7 @@ document.addEventListener('click', e => {
   else if (b.id === 'payback') leavePay();
 });
 ['fn', 'ini'].forEach(id => $(id).addEventListener('input', renderBar));
+$('pin').addEventListener('input', () => { const v = $('pin').value.replace(/\D/g, '').slice(0, 4); if (v !== $('pin').value) $('pin').value = v; renderBar(); });
 
 async function cancel() {
   if (!S.order || !S.order.cancellable) return;
