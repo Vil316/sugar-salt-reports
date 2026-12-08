@@ -48,7 +48,7 @@
         if (s.void) { r.voidN++; r.voidAmt += s.total; }
         else {
           var c = s.pay === 'cash' ? s.total : s.pay === 'split' ? (s.cash || 0) : 0;
-          r.n++; r.sales += s.total; r.cash += c; r.card += s.total - c;
+          r.n++; r.sales += s.total; r.cash += c; r.card += s.total - c; if (s.pay === 'online') r.online = (r.online || 0) + s.total;
           if (s.disc) { r.discN++; r.disc += s.disc; }
           var h = new Date(s.t).getHours(), e = r.hours[h] || (r.hours[h] = { n: 0, amt: 0 }); e.n++; e.amt += s.total;
           (s.items || []).forEach(function (i) { if (i.n === 'Carrier bag') return; var x = r.items[i.n] || (r.items[i.n] = { q: 0, amt: 0 }); x.q += i.q; x.amt += i.amt; });
@@ -110,7 +110,7 @@
     h += '<div class="kf"><div><span>Orders</span><b>' + r.n + '</b><small>' + (pr.n ? pr.n + ' ' + esc(p.vs) : '&nbsp;') + '</small></div>'
       + '<div><span>Average order</span><b>' + fmt(r.n ? Math.round(r.sales / r.n) : 0) + '</b><small>' + (pr.n ? fmt(Math.round(pr.sales / pr.n)) + ' before' : '&nbsp;') + '</small></div>'
       + '<div><span>Cash</span><b>' + fmt(r.cash) + '</b><div class="mix"><i style="width:' + cashP + '%;background:var(--amb)"></i></div></div>'
-      + '<div><span>Card</span><b>' + fmt(r.card) + '</b><div class="mix"><i style="width:' + (r.total > 0 ? 100 - cashP : 0) + '%;background:var(--ac)"></i></div></div>'
+      + '<div><span>' + (r.online ? 'Card &amp; online' : 'Card') + '</span><b>' + fmt(r.card) + '</b><div class="mix"><i style="width:' + (r.total > 0 ? 100 - cashP : 0) + '%;background:var(--ac)"></i></div></div>'
       + '<div><span>Refunds</span><b' + (r.refN ? ' class="warn"' : '') + '>' + fmt(r.ref) + '</b><small>' + r.refN + (r.refN === 1 ? ' refund' : ' refunds') + '</small></div>'
       + '<div><span>Voids · discounts</span><b>' + r.voidN + ' · ' + fmt(r.disc) + '</b><small>' + fmt(r.voidAmt) + ' voided</small></div></div>';
     h += daysChart(p, today) + hoursChart(r) + sellers(r) + (st.p === 'day' ? orders(r) : '');
@@ -153,7 +153,7 @@
   function orders(r) {
     var os = r.orders.slice().reverse(), shown = st.all ? os : os.slice(0, 12);
     if (!os.length) return '';
-    var pay = function (s) { return s.pay === 'card' ? 'Card' : s.pay === 'split' ? 'Split' : 'Cash'; };
+    var pay = function (s) { return s.pay === 'card' ? 'Card' : s.pay === 'split' ? 'Split' : s.pay === 'online' ? 'Online' : 'Cash'; };
     return '<section class="sec"><h2>Orders<span>' + os.length + '</span></h2><table class="ord">' + shown.map(function (s) {
       var items = (s.items || []).map(function (i) { return (i.q > 1 ? i.q + '× ' : '') + i.n; }).join(', ');
       var rf = (s.refunds || []).reduce(function (a, f) { return a + f.amt; }, 0);

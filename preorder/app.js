@@ -27,6 +27,11 @@ const hhmm = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m %
 const nowMin = () => { const d = new Date(Date.now() + skew); return d.getHours() * 60 + d.getMinutes(); };
 const isToday = () => M && M.day === M.today;
 const L = i => (i.left == null ? 99 : i.left);
+// The QR code on the shop counter opens this page with ?here: "order now", no collection time, we call the number.
+const HERE = (() => { const q = new URLSearchParams(location.search); if (q.has('here')) { try { sessionStorage.setItem('ss-here', '1'); } catch (e) { /* private */ } return true; }
+  try { return !q.has('paid') && sessionStorage.getItem('ss-here') === '1'; } catch (e) { return false; } })();
+const shut = () => !M || M.paused || (HERE && !M.now_ok);
+const shutText = () => HERE && M && !M.paused && !M.now_ok ? 'Phone orders are off right now. Please order at the counter.' : ((M && M.pause_text) || 'Not taking orders right now.');
 
 // ---------- talking to the shop ----------
 async function rpc(fn, args) {
@@ -53,7 +58,6 @@ async function loadMenu() {
   // keep only lines still on the menu
   Object.keys(S.q).forEach(k => { if (!ALL[bid(k)]) delete S.q[k]; });
   if (S.cat >= CATS.length) S.cat = 0;
-  if (!S.slot || !M.slots.some(s => s.t === S.slot && s.left > 0)) S.slot = (M.slots.find(s => s.left > 0) || {}).t || null;
 }
 
 // ---------- order lines: key = id|sauce|extra+extra ----------
@@ -73,12 +77,13 @@ function renderCats() {
   $('cats').innerHTML = CATS.map((c, i) => `<button style="--c:${c.c}" class="${i === S.cat ? 'on' : ''}${i === S.cat && S.wipe ? ' in' : ''}" data-cat="${i}"><b>${c.t}</b><small>${c.s}</small></button>`).join('');
 }
 function tile(i) {
-  const q = qOf(i.id), out = !L(i), closed = M.paused;
+  const q = qOf(i.id), out = !L(i), closed = shut();
   const sub = out ? '<small class="so">Sold out</small>' : L(i) <= 3 ? `<small>Only ${L(i)} left</small>` : i.left == null ? '' : `<small>${L(i)} left</small>`;
   return `<button class="tile${q ? ' sel' : ''}${out ? ' out' : ''}${!out && L(i) <= 3 ? ' low' : ''}" style="--ac:${i.c}" data-t="${i.id}" ${out || closed ? 'aria-disabled="true"' : ''}><b>${esc(i.n)}</b>${sub}<span class="p">${num(i.p)}</span>${q ? `<span class="n${S.pop === i.id ? ' pop' : ''}">${q}</span>` : ''}</button>`;
 }
 function renderSlots2() {
-  $('slots2').innerHTML = '<span class="cap" style="display:block;padding:12px 0 2px">Collection times</span>' + (M.slots.length ? M.slots.map(s => `<div class="${s.left ? '' : 'full'}"><b>${s.t}</b><span>${s.left ? (s.left <= 2 ? 'Last ' + s.left : 'Spaces left') : 'Full'}</span></div>`).join('') : '<div><span>No collection times</span></div>');
+  const l = M.lunch || {};
+  $('slots2').innerHTML = HERE ? '' : l.starts ? `<span class="cap" style="display:block;padding:12px 0 2px">Collect</span><div><b>${l.starts} to ${l.ends}</b><span>Any time at lunch</span></div>` : '';
 }
 function renderPopular() {
   const ids = ['peri', 'cch', 'pie4', 'pwrap'].filter(id => ALL[id]);
@@ -120,7 +125,7 @@ function placePanel(scroll) {
 function renderPanel(anim) {
   const p = $('panel'); p.classList.toggle('hint', !S.cur);
   const i = S.cur && ALL[bid(S.cur)];
-  if (!i) { placePanel(); p.innerHTML = `<div class="ph"><div class="nm" style="color:var(--mu);font-family:var(--sans);font-size:14px;font-weight:400">${M.paused ? esc(M.pause_text || 'Not taking pre-orders right now.') : 'Tap a tile to add it. Its allergens show here.'}</div></div>`; return; }
+  if (!i) { placePanel(); p.innerHTML = `<div class="ph"><div class="nm" style="color:var(--mu);font-family:var(--sans);font-size:14px;font-weight:400">${shut() ? esc(shutText()) : 'Tap a tile to add it. Its allergens show here.'}</div></div>`; return; }
   const q = S.q[S.cur] || 0, sc = sau(S.cur), ex = ext(S.cur);
   const gp = grp(i), exs = gp ? gp.ex : [], pl = v => v ? (v < 100 ? v + 'p' : '£' + num(v)) : 'free';
   const er = exs.length ? `<div class="arow"><span class="cap">Extras</span><div class="sgrid" style="--sc:${Math.min(exs.length, 4)}">${exs.map(e => `<button data-extra="${esc(e[0])}" class="${ex.includes(e[0]) ? 'on' : ''}">${esc(e[0])}<small>+${pl(e[1])}</small></button>`).join('')}</div></div>` : '';
@@ -142,10 +147,11 @@ function renderBand() {
   document.querySelectorAll('.cut-t').forEach(e => { e.textContent = cut; });
   const left = mins(cut) - nowMin();
   const leftTxt = M.paused ? 'Paused' : today ? (left > 60 ? Math.floor(left / 60) + ' h ' + (left % 60) + ' min left' : left > 0 ? left + ' min left' : 'Closed') : 'For ' + dayLabel(M.day);
-  const coll = lunch.starts ? 'collect ' + M.slots.map(s => s.t)[0] + ' to ' + lunch.ends : '';
-  $('mst').textContent = M.paused ? (M.pause_text || 'Not taking pre-orders right now') : (today ? 'Order by ' + cut : dayLabel(M.day)) + (coll ? ' · ' + coll : '');
-  $('mleft').textContent = leftTxt;
-  document.body.classList.toggle('closed', !!M.paused);
+  const coll = lunch.starts ? 'collect ' + lunch.starts + ' to ' + lunch.ends : '';
+  $('mst').textContent = shut() ? shutText() : HERE ? 'Ordering in the shop · we call your number' : (today ? 'Order by ' + cut : dayLabel(M.day)) + (coll ? ' · ' + coll : '');
+  $('mleft').textContent = HERE ? '' : leftTxt;
+  document.body.classList.toggle('closed', shut());
+  document.body.classList.toggle('here', HERE);
   $('dayt').textContent = (today ? 'Today · ' : 'Next school day · ') + dayLabel(M.day);
   $('h1').textContent = M.paused ? 'Not taking orders' : today ? 'Order by ' + cut : 'Order now for ' + DAYN[new Date(M.day + 'T12:00:00Z').getUTCDay()];
   $('sub').textContent = M.paused ? (M.pause_text || '') : lunch.starts ? 'Collect ' + lunch.starts + ' to ' + lunch.ends + ' at the counter' : '';
@@ -161,14 +167,14 @@ function renderBand() {
 }
 function renderBar() {
   const n = count(), v = S.view;
-  const show = !M.paused && (((v === 'menu' || v === 'home') && n > 0) || v === 'details');
+  const show = !shut() && (((v === 'menu' || v === 'home') && n > 0) || v === 'details');
   renderHeader();
   $('bar').classList.toggle('on', show);
   $('bcount').textContent = n + (n === 1 ? ' item' : ' items');
   $('btot').textContent = num(total());
   const g = $('go'); g.classList.toggle('busy', S.busy);
   if (v === 'menu' || v === 'home') { $('gol').textContent = 'Continue'; g.disabled = false; }
-  if (v === 'details') { $('gol').textContent = S.busy ? 'Opening SumUp' : 'Pay'; g.disabled = S.busy || !(S.alg === 'no' && S.agree && $('fn').value.trim() && $('ini').value.trim() && /^[0-9]{4}$/.test($('pin').value) && S.slot && n); }
+  if (v === 'details') { $('gol').textContent = S.busy ? 'Opening SumUp' : 'Pay'; g.disabled = S.busy || !(S.alg === 'no' && S.agree && $('fn').value.trim() && $('ini').value.trim() && (HERE || /^[0-9]{4}$/.test($('pin').value)) && n); }
 }
 function renderUps() {
   const ks = Object.keys(S.q), has = c => ks.some(k => ALL[bid(k)] && CATS.find(x => x.t === c) && CATS.find(x => x.t === c).items.some(i => i.id === bid(k)));
@@ -188,7 +194,8 @@ function renderDetails() {
   const ks = Object.keys(S.q);
   $('lines').innerHTML = `<div class="oh"><b>${count()} item${count() === 1 ? '' : 's'}</b></div>` + ks.map(k => { const i = ALL[bid(k)]; return `<div class="line${S.bump === k ? ' bump' : ''}${S.add === k ? ' add' : ''}" style="--c:${i.c}"><span class="nm">${esc(i.n)}</span>${lsub(k) ? `<div class="xs">${ext(k).concat(sau(k) ? [sau(k)] : []).map(x => `<button data-rmk="${k}" data-rmx="${esc(x)}" aria-label="Remove ${esc(x)}">${esc(SHORT[x] || x)} ${xprice(bid(k), x) ? ' +' + num(xprice(bid(k), x)) : ''}<i>×</i></button>`).join('')}</div>` : ''}<div class="q"><button data-dec="${k}" aria-label="One less">−</button><b style="color:${i.c}">${S.q[k]}</b><button data-inc="${k}" aria-label="One more">+</button></div><span class="pr">${num(unit(k) * S.q[k])}</span></div>`; }).join('');
   $('tot2').textContent = gbp(total());
-  $('slots').innerHTML = M.slots.map(s => `<button data-slot="${s.t}" class="${S.slot === s.t ? 'sel' : ''}" ${s.left ? '' : 'disabled'}><span>${s.t}</span><small>${s.left ? (s.left <= 2 ? 'Last ' + s.left : 'Free') : 'Full'}</small></button>`).join('');
+  const l = M.lunch || {};
+  $('slots').innerHTML = `<div class="note" style="border:0">${dayLabel(M.day)}${l.starts ? ', any time from ' + l.starts + ' to ' + l.ends : ''}. Your food is boxed and waiting.</div>`;
   document.querySelectorAll('#alg button').forEach(b => b.classList.toggle('sel', b.dataset.a === S.alg));
   $('ayes').classList.toggle('on', S.alg === 'yes');
   $('ahint').style.display = S.alg ? 'none' : 'block';
@@ -208,18 +215,18 @@ function renderDone() {
   if (!o) { $('dtop').innerHTML = WAIT('Confirming with your bank'); $('dbox').style.display = 'none'; $('dacts').style.display = 'none'; $('dnote').style.display = 'none'; return; }
   const paid = o.status === 'paid', got = o.status === 'collected', pend = o.status === 'pending';
   $('dbox').style.display = paid || got ? '' : 'none';
-  $('dnote').style.display = paid ? '' : 'none';
+  $('dnote').style.display = paid ? '' : 'none'; $('dn-l').style.display = o.here ? 'none' : ''; $('dn-h').style.display = o.here ? '' : 'none';
   $('dacts').style.display = '';
   $('cancel').style.display = o.cancellable ? '' : 'none';
   $('cancel').textContent = S.cancelArm ? 'Tap again to cancel and refund' : 'Cancel order';
   $('cancel').classList.toggle('arm', S.cancelArm);
-  const title = paid ? 'Paid · see you at ' + o.slot : got ? 'Collected · enjoy' : o.status === 'cancelled' ? (o.refunded ? 'Cancelled · refunded to your card' : 'Cancelled') : pend ? 'Waiting for SumUp' : 'Not paid';
+  const title = paid ? (o.here ? 'Paid · we\'ll call your number' : 'Paid · see you at lunch') : got ? 'Collected · enjoy' : o.status === 'cancelled' ? (o.refunded ? 'Cancelled · refunded to your card' : 'Cancelled') : pend ? 'Waiting for SumUp' : 'Not paid';
   if (pend) { $('dtop').innerHTML = WAIT('Confirming with your bank', gbp(o.total)); }
-  else if (paid || got) $('dtop').innerHTML = `<div class="paid"><svg class="ok" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><path d="M15 24.5l6.2 6.2L33.5 18"/></svg><span class="cap" style="color:var(--pist)">${esc(title)}</span><h2>Order P${o.num}</h2><p>${esc(o.name)} · ${dayLabel(o.day)}</p></div>`;
+  else if (paid || got) $('dtop').innerHTML = `<div class="paid"><svg class="ok" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><path d="M15 24.5l6.2 6.2L33.5 18"/></svg><span class="cap" style="color:var(--pist)">${esc(title)}</span><h2>Order P${o.num}</h2><p>${esc(o.name)} · ${o.here ? 'in the shop' : dayLabel(o.day)}</p></div>`;
   else $('dtop').innerHTML = `<div class="box"><div class="lab"><b>${esc(title)}</b></div><div class="note" style="color:var(--mu)">${o.status === 'cancelled' ? 'Your items and collection time are free again.' : 'No money was taken. You can try again.'}</div></div>`;
   if (paid || got) {
     $('qr').innerHTML = qrSvg('SNS:' + o.token);
-    $('dkv').innerHTML = `<dt class="cap">Collect</dt><dd>${dayLabel(o.day)}, ${o.slot}</dd><dt class="cap">Order</dt><dd>${o.lines.map(l => l.qty + ' × ' + esc(lname(l))).join('<br>')}</dd><dt class="cap">Paid</dt><dd style="font-family:var(--mono)">${gbp(o.total)}</dd>`;
+    $('dkv').innerHTML = `<dt class="cap">Collect</dt><dd>${o.here ? 'When we call P' + o.num : dayLabel(o.day) + ', at lunch'}</dd><dt class="cap">Order</dt><dd>${o.lines.map(l => l.qty + ' × ' + esc(lname(l))).join('<br>')}</dd><dt class="cap">Paid</dt><dd style="font-family:var(--mono)">${gbp(o.total)}</dd>`;
   }
 }
 async function openOrder(token, fresh) {
@@ -243,7 +250,7 @@ async function openOrder(token, fresh) {
 async function pay() {
   if (S.busy) return;
   S.busy = true; renderBar();
-  const order = { first_name: $('fn').value.trim(), initial: $('ini').value.trim(), pin: $('pin').value, slot: S.slot, allergies: S.alg,
+  const order = { first_name: $('fn').value.trim(), initial: $('ini').value.trim(), mode: HERE ? 'now' : 'lunch', pin: HERE ? '' : $('pin').value, allergies: S.alg,
     lines: Object.keys(S.q).map(k => ({ id: bid(k), qty: S.q[k], extras: ext(k), sauce: sau(k) || null })) };
   try {
     const r = await call({ action: 'place', order });
@@ -257,11 +264,10 @@ async function pay() {
   } catch (e) {
     S.busy = false;
     const it = e.detail && ALL[String(e.detail).split(' ')[1]];
-    msg({ slot_full: 'That collection time just filled up. Pick another.', sold_out: (it ? it.n : 'Something') + ' just sold out. Take it off to carry on.',
-      closed: 'Pre-orders are closed right now.', name: 'Type your first name, letters only.', initial: 'Type the first letter of your surname.', pin: 'Pick a PIN of 4 numbers.',
+    msg({ sold_out: (it ? it.n : 'Something') + ' just sold out. Take it off to carry on.',
+      closed: HERE ? 'Phone orders are off right now. Please order at the counter.' : 'Pre-orders are closed right now.', name: 'Type your first name, letters only.', initial: 'Type the first letter of your surname.', pin: 'Pick a PIN of 4 numbers.',
       allergies: 'With an allergy, please order in the shop.' }[e.code] || 'Something went wrong. Nothing was charged. Try again.');
     try { await loadMenu(); renderAll(); } catch (x) { /* keep what we have */ }
-    if (e.code === 'slot_full') $('slots').scrollIntoView({ block: 'center', behavior: 'smooth' });
   }
   renderBar();
 }
@@ -349,7 +355,6 @@ document.addEventListener('click', e => {
   else if (d.inc) change(d.inc, 1);
   else if (d.dec) change(d.dec, -1);
   else if ('done' in d) { S.cur = null; renderPanel(); }
-  else if (d.slot) { S.slot = d.slot; renderDetails(); renderBar(); }
   else if (d.a) { S.alg = d.a; renderDetails(); renderBar(); }
   else if (d.open) openOrder(d.open, false);
   else if (b.id === 'agree') { S.agree = !S.agree; renderDetails(); renderBar(); }
@@ -384,7 +389,7 @@ async function start() {
   if (back) { history.replaceState(null, '', location.pathname); openOrder(back, true); }   // back from SumUp's page
   else if (h.startsWith('paid=')) openOrder(h.slice(5), true);
   else if (h.startsWith('order=')) openOrder(h.slice(6), false);
-  else show(['home', 'menu', 'details'].includes(h) ? h : 'home');
+  else show(['home', 'menu', 'details'].includes(h) ? h : HERE ? 'menu' : 'home');
   setInterval(() => { renderBand(); if (S.view === 'home' || S.view === 'menu') refresh(); }, 30000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { refresh(); payCheck(); } });
   window.addEventListener('pageshow', (e) => { if (e.persisted) payCheck(); });

@@ -72,9 +72,9 @@
     <div class="tot"><span class="cap">Total</span><b id="tot2">£0.00</b></div>
   </div>
   <div class="box" id="ups"></div>
-  <div class="box">
-    <div class="lab"><b>Collect at</b><span class="cap" id="sday"></span></div>
-    <div class="seg" id="slots"></div>
+  <div class="box lunchonly">
+    <div class="lab"><b>Collect at lunch</b><span class="cap" id="sday"></span></div>
+    <div id="slots"></div>
   </div>
   <div class="box">
     <div class="lab"><b>Who's collecting?</b><span class="cap">First name only</span></div>
@@ -82,7 +82,7 @@
       <div class="fld"><label class="cap" for="fn">First name</label><input type="text" id="fn" autocomplete="given-name" maxlength="24" autocapitalize="words"></div>
       <div class="fld"><label class="cap" for="ini">Initial</label><input type="text" id="ini" maxlength="1" autocomplete="off" autocapitalize="characters"></div>
     </div>
-    <div class="f2 pinrow">
+    <div class="f2 pinrow lunchonly">
       <div class="fld"><label class="cap" for="pin">Pick a 4-digit PIN</label><input type="tel" id="pin" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off"></div>
       <div class="note pinwhy">Lost your QR code? Tell us your PIN at the counter.</div>
     </div>
@@ -97,9 +97,11 @@
   </div>
   <div class="box">
     <div class="lab"><b>Before you pay</b></div>
-    <div class="rule"><span class="cap">Collect</span><p>Show the QR code at the counter at your time, or tell us your PIN. It's made fresh for then.</p></div>
-    <div class="rule"><span class="cap">Cancel</span><p>Cancel before <span class="cut-t">10:30</span> on the day for a full refund.</p></div>
-    <div class="rule"><span class="cap">No-show</span><p>Not collected by the end of lunch means no refund. The food can't be kept.</p></div>
+    <div class="rule lunchonly"><span class="cap">Collect</span><p>Show the QR code at the counter at lunch, or tell us your PIN. It's made fresh for then.</p></div>
+    <div class="rule hereonly"><span class="cap">Collect</span><p>We make it as soon as you've paid and call your order number. Stay near the counter.</p></div>
+    <div class="rule hereonly"><span class="cap">Cancel</span><p>Once paid, orders made in the shop can't be cancelled. Ask us if something's wrong.</p></div>
+    <div class="rule lunchonly"><span class="cap">Cancel</span><p>Cancel before <span class="cut-t">10:30</span> on the day for a full refund.</p></div>
+    <div class="rule lunchonly"><span class="cap">No-show</span><p>Not collected by the end of lunch means no refund. The food can't be kept.</p></div>
     <div class="rule"><span class="cap">Privacy</span><p>We keep only first name and initial, and delete orders after 30 days.</p></div>
     <button class="agree" id="agree"><i></i>I've read this</button>
   </div>
@@ -124,7 +126,8 @@
     <div class="qr" id="qr"></div>
     <dl class="kv" id="dkv" style="margin:0"></dl>
   </div>
-  <p class="fine" id="dnote" style="font-size:14px;color:var(--mu)">Show this at the counter. One scan on the till and it's yours. Screenshot it in case there's no signal.</p>
+  <div id="dnote"><p class="fine" id="dn-l" style="font-size:14px;color:var(--mu)">Show this at the counter. One scan on the till and it's yours. Screenshot it in case there's no signal.</p>
+  <p class="fine" id="dn-h" style="font-size:14px;color:var(--mu)">We're making it now. When we call your number, show this screen at the counter.</p></div>
   <div class="acts" id="dacts"><button id="cancel">Cancel order</button><button data-go="menu" id="again">New order</button></div>
   <p class="fine cmsg" id="cmsg"></p>
   <div style="height:30px"></div>
