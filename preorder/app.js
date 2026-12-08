@@ -159,7 +159,6 @@ function renderBand() {
   const open = 7 * 60, close = mins(cut);
   $('ti').style.width = (today ? Math.max(0, Math.min(100, Math.round((nowMin() - open) / (close - open) * 100))) : 0) + '%';
   $('clk').textContent = hhmm(nowMin());
-  $('sday').textContent = dayLabel(M.day);
   const w = M.week || [], same = (a, b) => a && b && a.starts === b.starts && a.ends === b.ends;
   const groups = []; w.forEach(d => { const g = groups[groups.length - 1]; if (g && same(g.d, d) && g.last + 1 === d.dow) { g.last = d.dow; } else groups.push({ d, first: d.dow, last: d.dow }); });
   const dn = n => ['', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][n];
@@ -174,7 +173,7 @@ function renderBar() {
   $('btot').textContent = num(total());
   const g = $('go'); g.classList.toggle('busy', S.busy);
   if (v === 'menu' || v === 'home') { $('gol').textContent = 'Continue'; g.disabled = false; }
-  if (v === 'details') { $('gol').textContent = S.busy ? 'Opening SumUp' : 'Pay'; g.disabled = S.busy || !(S.alg === 'no' && S.agree && $('fn').value.trim() && $('ini').value.trim() && (HERE || /^[0-9]{4}$/.test($('pin').value)) && n); }
+  if (v === 'details') { $('gol').textContent = S.busy ? 'One moment' : 'Pay'; g.disabled = S.busy || !n || S.alg === 'yes'; }
 }
 function renderUps() {
   const ks = Object.keys(S.q), has = c => ks.some(k => ALL[bid(k)] && CATS.find(x => x.t === c) && CATS.find(x => x.t === c).items.some(i => i.id === bid(k)));
@@ -195,11 +194,9 @@ function renderDetails() {
   $('lines').innerHTML = `<div class="oh"><b>${count()} item${count() === 1 ? '' : 's'}</b></div>` + ks.map(k => { const i = ALL[bid(k)]; return `<div class="line${S.bump === k ? ' bump' : ''}${S.add === k ? ' add' : ''}" style="--c:${i.c}"><span class="nm">${esc(i.n)}</span>${lsub(k) ? `<div class="xs">${ext(k).concat(sau(k) ? [sau(k)] : []).map(x => `<button data-rmk="${k}" data-rmx="${esc(x)}" aria-label="Remove ${esc(x)}">${esc(SHORT[x] || x)} ${xprice(bid(k), x) ? ' +' + num(xprice(bid(k), x)) : ''}<i>×</i></button>`).join('')}</div>` : ''}<div class="q"><button data-dec="${k}" aria-label="One less">−</button><b style="color:${i.c}">${S.q[k]}</b><button data-inc="${k}" aria-label="One more">+</button></div><span class="pr">${num(unit(k) * S.q[k])}</span></div>`; }).join('');
   $('tot2').textContent = gbp(total());
   const l = M.lunch || {};
-  $('slots').innerHTML = `<div class="note" style="border:0">${dayLabel(M.day)}${l.starts ? ', any time from ' + l.starts + ' to ' + l.ends : ''}. Your food is boxed and waiting.</div>`;
+  $('slots').textContent = `For ${dayLabel(M.day)}${l.starts ? ', ' + l.starts + ' to ' + l.ends : ''}: show the QR code or tell us your PIN. Cancel before ${M.cutoff || '10:30'} on the day for a full refund; not collected by the end of lunch means no refund. We keep only your first name and initial, for 30 days.`;
   document.querySelectorAll('#alg button').forEach(b => b.classList.toggle('sel', b.dataset.a === S.alg));
   $('ayes').classList.toggle('on', S.alg === 'yes');
-  $('ahint').style.display = S.alg ? 'none' : 'block';
-  $('agree').classList.toggle('on', S.agree);
 }
 
 // ---------- the order after paying ----------
@@ -247,8 +244,29 @@ async function openOrder(token, fresh) {
   if (S.order && S.order.status === 'paid' && fresh) { S.q = {}; S.cur = null; localStorage.removeItem('ss-basket'); }
   renderDone(); renderHome(); renderBar();
 }
+/* Pay is always tappable: a missing answer is marked in red and scrolled to, so nobody wonders why nothing happens. */
+function missing() {
+  const m = [];
+  if (!$('fn').value.trim()) m.push('f-fn');
+  if (!$('ini').value.trim()) m.push('f-ini');
+  if (!HERE && !/^[0-9]{4}$/.test($('pin').value)) m.push('f-pin');
+  if (S.alg !== 'no') m.push('algbox');
+  return m;
+}
+function markMissing(m) {
+  ['f-fn', 'f-ini', 'f-pin', 'algbox'].forEach(id => $(id).classList.toggle('miss', m.includes(id)));
+  $('who').classList.toggle('miss', m.some(id => id !== 'algbox'));
+}
 async function pay() {
   if (S.busy) return;
+  const m = missing();
+  if (m.length) {
+    markMissing(m);
+    const el = $(m[0]); el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
+    const inp = el.querySelector('input'); if (inp) setTimeout(() => inp.focus({ preventScroll: true }), 350);
+    return;
+  }
   S.busy = true; renderBar();
   const order = { first_name: $('fn').value.trim(), initial: $('ini').value.trim(), mode: HERE ? 'now' : 'lunch', pin: HERE ? '' : $('pin').value, allergies: S.alg,
     lines: Object.keys(S.q).map(k => ({ id: bid(k), qty: S.q[k], extras: ext(k), sauce: sau(k) || null })) };
@@ -364,7 +382,7 @@ document.addEventListener('click', e => {
   else if (b.id === 'cancel') cancel();
   else if (b.id === 'payback') leavePay();
 });
-['fn', 'ini'].forEach(id => $(id).addEventListener('input', renderBar));
+['fn', 'ini', 'pin'].forEach(id => $(id).addEventListener('input', () => { renderBar(); if (document.querySelector('.miss')) markMissing(missing()); }));
 $('pin').addEventListener('input', () => { const v = $('pin').value.replace(/\D/g, '').slice(0, 4); if (v !== $('pin').value) $('pin').value = v; renderBar(); });
 
 async function cancel() {

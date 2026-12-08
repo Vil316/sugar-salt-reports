@@ -71,41 +71,27 @@
     <div id="lines"></div>
     <div class="tot"><span class="cap">Total</span><b id="tot2">£0.00</b></div>
   </div>
-  <div class="box" id="ups"></div>
-  <div class="box lunchonly">
-    <div class="lab"><b>Collect at lunch</b><span class="cap" id="sday"></span></div>
-    <div id="slots"></div>
-  </div>
-  <div class="box">
-    <div class="lab"><b>Who's collecting?</b><span class="cap">First name only</span></div>
+  <div class="box who" id="who">
+    <div class="lab"><b>Who's collecting?</b><span class="cap need">Needed</span></div>
     <div class="f2">
-      <div class="fld"><label class="cap" for="fn">First name</label><input type="text" id="fn" autocomplete="given-name" maxlength="24" autocapitalize="words"></div>
-      <div class="fld"><label class="cap" for="ini">Initial</label><input type="text" id="ini" maxlength="1" autocomplete="off" autocapitalize="characters"></div>
+      <div class="fld" id="f-fn"><label class="cap" for="fn">First name</label><input type="text" id="fn" autocomplete="given-name" maxlength="24" autocapitalize="words"></div>
+      <div class="fld" id="f-ini"><label class="cap" for="ini">Initial</label><input type="text" id="ini" maxlength="1" autocomplete="off" autocapitalize="characters"></div>
     </div>
     <div class="f2 pinrow lunchonly">
-      <div class="fld"><label class="cap" for="pin">Pick a 4-digit PIN</label><input type="tel" id="pin" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off"></div>
+      <div class="fld" id="f-pin"><label class="cap" for="pin">Pick a 4-digit PIN</label><input type="tel" id="pin" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off"></div>
       <div class="note pinwhy">Lost your QR code? Tell us your PIN at the counter.</div>
     </div>
   </div>
-  <div class="box">
-    <div class="lab"><b>Any allergies?</b><span class="cap">Asked every order</span></div>
+  <div class="box" id="algbox">
+    <div class="lab"><b>Any allergies?</b><span class="cap need">Needed</span></div>
     <div class="seg c2" id="alg"><button data-a="no">No</button><button data-a="yes">Yes</button></div>
-    <div class="note req" id="ahint">Choose one to carry on.</div>
     <div class="ayes" id="ayes">
       <div class="stop"><b>Please order in the shop</b><p>We can't take online orders for anyone with an allergy yet. Come to the counter and we'll go through what's safe for you.</p></div>
     </div>
   </div>
-  <div class="box">
-    <div class="lab"><b>Before you pay</b></div>
-    <div class="rule lunchonly"><span class="cap">Collect</span><p>Show the QR code at the counter at lunch, or tell us your PIN. It's made fresh for then.</p></div>
-    <div class="rule hereonly"><span class="cap">Collect</span><p>We make it as soon as you've paid and call your order number. Stay near the counter.</p></div>
-    <div class="rule hereonly"><span class="cap">Cancel</span><p>Once paid, orders made in the shop can't be cancelled. Ask us if something's wrong.</p></div>
-    <div class="rule lunchonly"><span class="cap">Cancel</span><p>Cancel before <span class="cut-t">10:30</span> on the day for a full refund.</p></div>
-    <div class="rule lunchonly"><span class="cap">No-show</span><p>Not collected by the end of lunch means no refund. The food can't be kept.</p></div>
-    <div class="rule"><span class="cap">Privacy</span><p>We keep only first name and initial, and delete orders after 30 days.</p></div>
-    <button class="agree" id="agree"><i></i>I've read this</button>
-  </div>
-  <p class="fine">Next you pay on SumUp's secure page, then come straight back here for your QR code.</p>
+  <div class="box" id="ups"></div>
+  <p class="fine hereonly">We make it as soon as you've paid and call your order number. Shop orders can't be cancelled once paid. We keep only your first name and initial, for 30 days.</p>
+  <p class="fine lunchonly" id="slots"></p>
   <div class="spacer"></div>
 </section>
 
