@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Kitchen">
+<meta name="theme-color" content="#0F0F0E">
+<link rel="manifest" href="kitchen.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
+<title>Kitchen · Sugar &amp; Salt</title>
+<link rel="stylesheet" href="kitchen.css">
+</head>
+<body>
+<div id="app">
+  <header class="top box">
+    <div class="mark">S<span>&amp;</span>S</div>
+    <div class="cap kt">Kitchen</div>
+    <div class="sp"></div>
+    <div class="k" id="net"></div>
+    <button class="k" id="donebtn" data-act="showdone"></button>
+    <div class="k" id="cook"></div>
+    <div class="k" id="ontill"></div>
+    <div class="clock" id="clock"></div>
+  </header>
+  <main class="main">
+    <section class="prep" id="prep"></section>
+    <section class="queue box" id="queue"></section>
+  </main>
+  <div class="toast" id="toast" hidden></div>
+</div>
+<div class="keyscreen" id="keyscreen" hidden>
+  <div class="mark big">S<span>&amp;</span>S</div>
+  <h2>Kitchen</h2>
+  <form id="keyform"><input id="keyin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Report key"><button>Open</button></form>
+  <p class="err" id="keyerr"></p>
+</div>
+<script src="recipes.js"></script>
+<script src="kitchen.js"></script>
+</body>
+</html>

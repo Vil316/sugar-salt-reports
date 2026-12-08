@@ -1,0 +1,137 @@
+/* What goes into each till item, for the kitchen screen's prep list (8 Dec 2026).
+   Taken from the Recipes tab of docs/business/Profit-Plan-2026-12-06.xlsx, turned into kitchen counts:
+   pieces stay pieces (2 slices of bacon), chips are counted in portions (0.25 kg each in the sheet),
+   toppings and fillings in portions, and packaging, butter, oil and seasoning are left out.
+   Items are matched by their till id (ids never change). An item missing here still shows on its order,
+   it just adds nothing to the prep list.
+   Guesses, not in the sheet: Breakfast Box Lite / Regular / Ultimate use the sheet's Wee / Big / Full Dundee
+   breakfasts; Triple burger = 3 patties; Omelette & Chips = 1 omelette; Bacon, Egg & Chips = 2 bacon + 1 egg. */
+window.SSRecipes = {
+  // st: grill, fryer, hot, oven, cold, bread. u: what is counted. o: order inside the box.
+  ING: {
+    bacon: { n: 'Bacon', u: 'slices', st: 'grill', o: 1 },
+    link: { n: 'Link sausages', u: '', st: 'grill', o: 2 },
+    lorne: { n: 'Lorne sausage', u: 'slices', st: 'grill', o: 3 },
+    pud: { n: 'Black pudding', u: 'slices', st: 'grill', o: 4 },
+    polony: { n: 'Polony', u: 'slices', st: 'grill', o: 5 },
+    egg: { n: 'Fried eggs', u: '', st: 'grill', o: 6 },
+    hash: { n: 'Hash browns', u: '', st: 'grill', o: 7 },
+    tattie: { n: 'Tattie scones', u: '', st: 'grill', o: 8 },
+    burger: { n: 'Burgers', u: 'patties', st: 'grill', o: 9 },
+    omelette: { n: 'Omelettes', u: '', st: 'grill', o: 10 },
+    chips: { n: 'Chips', u: 'portions', st: 'fryer', o: 1 },
+    peri: { n: 'Peri peri', u: 'shaken', st: 'fryer', o: 2 },
+    cheese: { n: 'Grated cheese', u: 'portions', st: 'hot', o: 1 },
+    curry: { n: 'Curry sauce', u: 'portions', st: 'hot', o: 2 },
+    beans: { n: 'Beans', u: 'portions', st: 'hot', o: 3 },
+    gravy: { n: 'Gravy', u: 'portions', st: 'hot', o: 4 },
+    macaroni: { n: 'Macaroni', u: 'portions', st: 'hot', o: 5 },
+    chcurry: { n: 'Chicken curry', u: 'portions', st: 'hot', o: 6 },
+    mince: { n: 'Mince', u: 'portions', st: 'hot', o: 7 },
+    steak: { n: 'Steak', u: 'portions', st: 'hot', o: 8 },
+    chilli: { n: 'Chilli con carne', u: 'portions', st: 'hot', o: 9 },
+    rice: { n: 'Rice', u: 'portions', st: 'hot', o: 10 },
+    soup: { n: 'Soup', u: 'cups', st: 'hot', o: 11 },
+    pie1: { n: 'Doner & Chilli', u: 'pies', st: 'oven', o: 1 },
+    pie2: { n: 'Mac ’n’ Cheese', u: 'pies', st: 'oven', o: 2 },
+    pie3: { n: 'Chicken Curry', u: 'pies', st: 'oven', o: 3 },
+    pie4: { n: 'Steak & Gravy', u: 'pies', st: 'oven', o: 4 },
+    pie5: { n: 'Mince & Gravy', u: 'pies', st: 'oven', o: 5 },
+    pie6: { n: 'Pepperoni & Cheese', u: 'pies', st: 'oven', o: 6 },
+    potato: { n: 'Baked potatoes', u: '', st: 'oven', o: 7 },
+    cslice: { n: 'Cheese slices', u: '', st: 'cold', o: 50 },
+    coleslaw: { n: 'Coleslaw', u: 'portions', st: 'cold', o: 51 },
+    tomato: { n: 'Tomato', u: '', st: 'cold', o: 52 },
+    roll: { n: 'Rolls', u: '', st: 'bread', o: 1 },
+    baguette: { n: 'Baguettes', u: '', st: 'bread', o: 2 },
+    panini: { n: 'Paninis', u: '', st: 'bread', o: 3 },
+    wrap: { n: 'Wraps', u: '', st: 'bread', o: 4 },
+    bun: { n: 'Burger buns', u: '', st: 'bread', o: 5 }
+  },
+  // A filling picked from a list (Fresh Roll, Salad Box, Baked Potato...): 1 portion each, in the cold box.
+  // Anything not listed here becomes "<choice> (filling)" automatically.
+  CHOICE: {
+    'Cheese & Beans': [['cheese', 1], ['beans', 1]],
+    'Coleslaw': [['coleslaw', 1]],
+    'Mince': [['mince', 1]]
+  },
+  ITEM: {
+    classic: [['bacon', 2], ['roll', 1]],
+    blt: [['bacon', 2], ['tomato', 0.5], ['roll', 1]],
+    link: [['link', 2], ['roll', 1]],
+    lorne: [['lorne', 2], ['roll', 1]],
+    pud: [['pud', 2], ['roll', 1]],
+    polony: [['polony', 2], ['roll', 1]],
+    egg: [['egg', 1], ['roll', 1]],
+    gbacon: [['bacon', 2], ['baguette', 1]],
+    gblt: [['bacon', 2], ['tomato', 0.5], ['baguette', 1]],
+    glink: [['link', 2], ['baguette', 1]],
+    glorne: [['lorne', 2], ['baguette', 1]],
+    gpud: [['pud', 2], ['baguette', 1]],
+    gpolony: [['polony', 2], ['baguette', 1]],
+    gegg: [['egg', 1], ['baguette', 1]],
+    boxl: [['bacon', 1], ['link', 1], ['egg', 1], ['beans', 1], ['roll', 1]],
+    boxr: [['bacon', 2], ['link', 1], ['egg', 1], ['hash', 1], ['beans', 1], ['tomato', 1], ['roll', 1]],
+    boxu: [['bacon', 3], ['link', 2], ['pud', 1], ['egg', 2], ['polony', 1], ['hash', 2], ['tattie', 1], ['beans', 1], ['tomato', 1], ['roll', 1]],
+    broll: [['roll', 1], ['@choice', 1]],
+    bbag: [['baguette', 1], ['@choice', 1]],
+    bpan: [['panini', 1], ['@choice', 1], ['cheese', 1]],
+    bwrap: [['wrap', 1], ['@choice', 1]],
+    bchips: [['chips', 1], ['@choice', 1]],
+    brice: [['rice', 1], ['@choice', 1]],
+    salad: [['@choice', 1]],
+    spud: [['potato', 1], ['@choice', 1]],
+    soup: [['soup', 1]],
+    pie1: [['pie1', 1]], pie2: [['pie2', 1]], pie3: [['pie3', 1]], pie4: [['pie4', 1]], pie5: [['pie5', 1]], pie6: [['pie6', 1]],
+    b1: [['burger', 1], ['bun', 1]],
+    b1m: [['burger', 1], ['bun', 1], ['chips', 1]],
+    b2: [['burger', 2], ['bun', 1]],
+    b2m: [['burger', 2], ['bun', 1], ['chips', 1]],
+    b3: [['burger', 3], ['bun', 1]],
+    b3m: [['burger', 3], ['bun', 1], ['chips', 1]],
+    chips: [['chips', 1]],
+    peri: [['chips', 1], ['peri', 1]],
+    cch: [['chips', 1], ['cheese', 1]],
+    cchco: [['chips', 1], ['cheese', 1], ['coleslaw', 1]],
+    ccu: [['chips', 1], ['curry', 1]],
+    cchcu: [['chips', 1], ['cheese', 1], ['curry', 1]],
+    cgr: [['chips', 1], ['gravy', 1]],
+    cbe: [['chips', 1], ['beans', 1]],
+    cchbe: [['chips', 1], ['cheese', 1], ['beans', 1]],
+    mac: [['chips', 1], ['macaroni', 1]],
+    curry: [['chips', 1], ['chcurry', 1]],
+    mince: [['chips', 1], ['mince', 1]],
+    steak: [['chips', 1], ['steak', 1]],
+    omel: [['chips', 1], ['omelette', 1]],
+    chilli: [['chips', 1], ['chilli', 1]],
+    bec: [['chips', 1], ['bacon', 2], ['egg', 1]],
+    // school pre-order items that are not till items
+    cct: [['chips', 1], ['cheese', 1], ['@fill:Tuna Mayo', 1]],
+    ppan: [['panini', 1], ['@fill:Peri Peri Chicken', 1], ['cheese', 1]],
+    pwrap: [['wrap', 1], ['@fill:Peri Peri Chicken', 1]]
+  },
+  // Extras, by the extras set of the item ('*' = any set). Sauces from the bottle add nothing.
+  MOD: {
+    'bfast|Cheese': [['cslice', 1]], 'bbox|Cheese': [['cslice', 1]],
+    '*|Hash Brown': [['hash', 1]], '*|Fried Egg': [['egg', 1]], '*|Link Sausage': [['link', 1]], '*|Lorne Sausage': [['lorne', 1]],
+    '*|Black Pudding': [['pud', 1]], '*|Polony': [['polony', 1]], '*|Bacon': [['bacon', 1]], '*|Beans': [['beans', 1]],
+    '*|Extra roll': [['roll', 1]], '*|On a roll': [['roll', 1]],
+    'spud|Cheese': [['cheese', 1]],
+    '*|Add cheese': [['cheese', 1]],
+    '*|Extra topping': [['@choice', 1]],
+    '*|Upgrade to Peri Peri': [['peri', 1]],
+    '*|Make it a cheeseburger': [['cslice', 1]]
+  },
+  // Built-in copy of which extras set each item uses; the live menu from the database overrides it.
+  SET: {
+    classic: 'bfast', blt: 'bfast', link: 'bfast', lorne: 'bfast', pud: 'bfast', polony: 'bfast', egg: 'bfast',
+    gbacon: 'bfast', gblt: 'bfast', glink: 'bfast', glorne: 'bfast', gpud: 'bfast', gpolony: 'bfast', gegg: 'bfast',
+    boxl: 'bbox', boxr: 'bbox', boxu: 'bbox', broll: 'byo', bbag: 'byo', bpan: 'byo', bwrap: 'byo', bchips: 'byo', brice: 'byo',
+    salad: 'saladbox', spud: 'spud', soup: 'soup', pie1: 'pie', pie2: 'pie', pie3: 'pie', pie4: 'pie', pie5: 'pie', pie6: 'pie',
+    b1: 'burger', b2: 'burger', b3: 'burger', b1m: 'meal', b2m: 'meal', b3m: 'meal',
+    chips: 'chips', peri: 'chips', cch: 'chips', cchco: 'chips', ccu: 'chips', cchcu: 'chips', cgr: 'chips', cbe: 'chips', cchbe: 'chips',
+    mac: 'loaded', curry: 'loaded', mince: 'loaded', steak: 'loaded', omel: 'loaded', chilli: 'loaded', bec: 'loaded', cct: 'loaded'
+  },
+  // Colour per kind of food, as on the till: chips green, lunch coral, breakfast amber, drinks blue.
+  COLOUR: { grill: 'amber', fryer: 'green', hot: 'coral', oven: 'coral', cold: 'coral', bread: 'amber' }
+};

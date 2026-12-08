@@ -1,0 +1,10 @@
+{
+  "name": "Sugar & Salt Kitchen",
+  "short_name": "Kitchen",
+  "start_url": "kitchen.html",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0F0F0E",
+  "theme_color": "#0F0F0E",
+  "icons": [{ "src": "icon.png", "sizes": "144x144", "type": "image/png" }]
+}
