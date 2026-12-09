@@ -219,7 +219,7 @@
   }
   // Busy: more orders than fit as big tickets. Then either every order as a small ticket on one screen ('grid'),
   // or one cook list for all orders with the order numbers beside it ('batch').
-  function layout() { return st.layout || store('kLayout') || CFG.layout || 'grid'; }
+  function layout() { return st.layout || store('kLayout') || CFG.layout || 'list'; }
   function busy(O) { return !st.showDone && O.list.length + (O.pre.length ? 1 : 0) + (O.till ? 1 : 0) > 4; }
   function smallHtml(o, M) {
     var age = now() - o.t, till = o.kind === 'till', isNew = !st.seen[o.ref]; st.seen[o.ref] = 1;
@@ -278,6 +278,24 @@
     }).join('');
     return { cls: 'queue batch', style: '', html: left + '<div class="nums box">' + nums + '</div>' };
   }
+  // List: one row per order, like the cook list: big order number, what's in it, how long it's waited. Tap a row = Done.
+  function listHtml(O) {
+    var T = allTickets(O), n = T.length, cols = n <= 10 ? 1 : n <= 22 ? 2 : 3;
+    var rows = T.map(function (o) {
+      var age = now() - o.t, till = o.kind === 'till', pre = o.ref === 'pre', late = !till && !pre && age >= LATE;
+      var act = till ? '' : pre ? ' data-act="predone"' : ' data-act="done" data-ref="' + esc(o.ref) + '"';
+      var items = o.lines.map(function (l) {
+        var sub = [l.ch].concat(l.mods).filter(Boolean).join(', ');
+        return '<span' + (O.M.drink[l.id] ? ' class="dr"' : '') + '><em>' + esc(l.q) + '</em> ' + esc(l.n) + (sub ? ' <small>' + esc(sub) + '</small>' : '') + '</span>';
+      }).join('');
+      var meta = till ? 'On the till' : pre ? O.pre.length + ' pre-orders' : (o.tag || '');
+      return '<button class="lr' + (till ? ' till' : '') + (pre ? ' pre' : '') + (late ? ' late' : '') + '"' + act + (!till && !pre ? ' data-t="' + o.t + '"' : '') + '>'
+        + '<span class="n">' + esc(pre ? 'Lunch' : o.no) + '</span><span class="w"><span class="it">' + items + '</span>'
+        + (o.note ? '<span class="nt">' + esc(o.note) + '</span>' : '')
+        + '<span class="m"><span class="t' + (!till && !pre && age >= AMBER && age < LATE ? ' warn' : '') + '">' + (till || pre ? '' : mmss(age)) + '</span>' + esc(meta) + '</span></span></button>';
+    }).join('');
+    return { cls: 'queue lst c' + cols, style: '', html: '<div class="lb box">' + rows + '</div>' };
+  }
   function renderQueue(O) {
     var html, n = O.list.length + O.pre.length, q = $('queue'), y = q.scrollTop, x = q.scrollLeft, cls = 'queue' + (st.showDone ? ' list' : ''), style = '';
     $('app').className = busy(O) ? 'busy' : '';
@@ -286,7 +304,7 @@
       html = '<div class="qh"><span class="cap">Done here today</span><button class="cap" data-act="showdone" style="color:var(--tx)">Back</button></div>'
         + (g.length ? g.map(function (o) { return orderHtml(o, O.M, true); }).join('') : '<div class="qe">None yet</div>');
     } else if (busy(O)) {
-      var r = layout() === 'batch' ? batchHtml(O) : gridHtml(O); html = r.html; cls = r.cls; style = r.style;
+      var lay = layout(), r = lay === 'batch' ? batchHtml(O) : lay === 'grid' ? gridHtml(O) : listHtml(O); html = r.html; cls = r.cls; style = r.style;
     } else {
       html = O.list.map(function (o) { return orderHtml(o, O.M, false); }).join('')
         + (lunchCooking() ? preBlock(O) : '')

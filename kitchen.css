@@ -141,3 +141,24 @@ button{font:inherit;color:inherit;background:none;border:0;border-radius:0;curso
 .nb .t.warn{color:var(--warn)}
 .nb.late{background:var(--bad);color:var(--on)}.nb.late .t{color:var(--on)}
 .nb.till .n{color:var(--dim)}.nb.pre .t{color:var(--blue)}
+/* List (default when busy): one row per order in up to three columns, oldest first, reading down */
+.queue.lst{display:block;overflow:hidden}
+.lb{height:100%;column-gap:0;column-rule:1px solid var(--ln);column-fill:auto;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
+.lst.c1 .lb{column-count:1}.lst.c2 .lb{column-count:2}.lst.c3 .lb{column-count:3}
+.lr{break-inside:avoid;-webkit-column-break-inside:avoid;display:flex;align-items:flex-start;gap:1.6rem;width:100%;padding:1.1rem 1.8rem 1rem;border-bottom:1px solid var(--ln);text-align:left;transition:background .15s}
+.lr:active{background:var(--s2)}
+.lr .n{font-family:var(--serif);font-weight:700;font-size:3.4rem;letter-spacing:-.03em;line-height:1;min-width:6rem;flex-shrink:0}
+.lr .w{flex:1;min-width:0;display:flex;flex-direction:column;gap:.3rem}
+.lr .it{font-family:var(--serif);font-weight:600;font-size:1.9rem;letter-spacing:-.015em;line-height:1.2}
+.lr .it span{margin-right:1.2rem;display:inline-block}
+.lr .it em{font-style:normal;font-weight:700;color:var(--green)}
+.lr .it small{font-family:var(--sans);font-weight:400;font-size:1.3rem;color:var(--mu);letter-spacing:0}
+.lr .it .dr{font-family:var(--sans);font-weight:500;font-size:1.4rem;color:var(--mu);letter-spacing:0}
+.lr .it .dr em{color:var(--mu)}
+.lr .nt{font-size:1.3rem;font-weight:500;color:var(--warn)}
+.lr .m{font-family:var(--mono);font-size:1.25rem;font-weight:500;color:var(--dim);display:flex;gap:1.2rem;text-transform:uppercase;letter-spacing:.08em}
+.lr .m .t{color:var(--mu);letter-spacing:0}.lr .m .t.warn{color:var(--warn)}
+.lr.late .n,.lr.late .m .t{color:var(--bad)}
+.lr.till{opacity:.55}
+.lr.pre .n{font-size:2.6rem}.lr.pre .m{color:var(--blue)}
+.lst.c3 .lr .n{font-size:2.8rem;min-width:4.8rem}.lst.c3 .lr .it{font-size:1.65rem}.lst.c3 .lr{padding:.9rem 1.4rem .8rem;gap:1.2rem}
