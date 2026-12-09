@@ -1,0 +1,86 @@
+/* Sugar & Salt stock count: the Menu page's dark look. Hairlines, square corners, no shadows.
+   Big total in the serif, counts in Plex Mono, the till's green for what is done. */
+.three{grid-template-columns:repeat(3,1fr)}
+#sync{display:flex;align-items:center;gap:8px;min-height:40px;color:var(--mu)}
+#sync .sq{width:7px;height:7px;background:var(--ac)}
+#sync.off .sq{background:var(--warn)}
+#sync.spin .sq{animation:blink .8s steps(2) infinite}
+/* hero: what this count is, its value, how far through */
+.shero{padding:14px 18px 16px;border-bottom:1px solid var(--ln)}
+.shero .cap{font:500 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mu)}
+.shero .big{font:600 56px/1 var(--serif);letter-spacing:-.03em;margin:8px 0 14px}
+.prog{position:relative;height:28px;border:1px solid var(--ln);display:flex;align-items:center}
+.prog span{position:relative;z-index:1;padding:0 10px;font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--tx)}
+.prog i{position:absolute;left:0;top:0;bottom:0;background:#2B3523;transition:width .25s ease}
+/* groups bar: name and how many are counted */
+.subs button small{display:block;margin-top:4px;font:500 10px var(--mono);letter-spacing:.08em;color:var(--dim)}
+.subs button small.all{color:var(--ac)}
+.subs button.on small,.subs button.on small.all{color:var(--on)}
+.subs button{padding-top:8px;padding-bottom:8px}
+/* one item: name and pack line, value on the right, two counters under */
+.it{display:grid;grid-template-columns:1fr auto;padding:12px 18px 14px;border-bottom:1px solid var(--ln)}
+.it .nm{text-align:left;min-height:40px}
+.it .nm b{display:block;font:600 19px/1.2 var(--serif);letter-spacing:-.015em}
+.it .nm span{display:block;margin-top:3px;font:500 12px var(--mono);color:var(--dim)}
+.it .val{font:500 16px var(--mono);color:var(--ac);padding-top:3px;white-space:nowrap}
+.it.done .nm b:before{content:"";display:inline-block;width:7px;height:7px;background:var(--ac);margin:0 9px 3px 0}
+.stps{grid-column:1 / -1;display:grid;grid-template-columns:1fr 1fr;margin-top:10px;border:1px solid var(--ln)}
+.stps.one{grid-template-columns:1fr}
+.stp+.stp{border-left:1px solid var(--ln)}
+.stp>span{display:block;padding:7px 10px 0;font:500 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.stp>div{display:flex;align-items:stretch;height:52px}
+.stp button{width:52px;flex:0 0 52px;font:400 24px/1 var(--mono);color:var(--ac)}
+.stp button:active{background:var(--s1)}
+.stp input{flex:1;width:100%;border:0;background:none;color:var(--tx);text-align:center;font:500 24px var(--mono);outline:0;border-radius:0;padding:0}
+.stp input::placeholder{color:var(--ln)}
+.stp input:focus{background:var(--s1)}
+.stp.nil button[data-d="-1"]{color:var(--mu)}
+.it.flash{animation:fl 1.2s ease}
+@keyframes fl{0%{background:var(--s2)}100%{background:transparent}}
+.its+.add{margin-top:0}
+/* check: value by group */
+.byc{width:100%;border-collapse:collapse}
+.byc td{padding:14px 18px;border-bottom:1px solid var(--ln);vertical-align:middle}
+.byc td:last-child{text-align:right;font:500 16px var(--mono);color:var(--ac)}
+.byc td b{font:600 18px var(--serif)}
+.byc td small{display:block;font:500 11px var(--mono);color:var(--dim);margin-top:2px}
+.byc td small.all{color:var(--ac)}
+.byc tr.tot td{border-bottom:0}
+.byc tr.tot td b{font-size:22px}
+.byc tr.tot td:last-child{font-size:20px;color:var(--tx)}
+.byc tr[data-go]{cursor:pointer}
+.miss .row em{letter-spacing:.06em}
+.form .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form input[type=date]{width:100%;height:54px;padding:0 14px;font:500 18px var(--sans);color:var(--tx);background:var(--s1);border:1px solid var(--ln);border-radius:0;-webkit-appearance:none;appearance:none;outline:0;color-scheme:dark}
+.finish-note{color:var(--dim)}
+#paper{display:none}
+/* the PDF: white paper, black ink, one table */
+@media print{
+  @page{size:A4;margin:14mm 12mm}
+  html,body{background:#fff!important;color:#000!important;max-width:none;padding:0}
+  #app{display:none!important}
+  #paper{display:block!important;font:10pt/1.35 "IBM Plex Sans",Arial,sans-serif;color:#000}
+  .ph{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:10px}
+  .ph b{display:block;font:600 22pt/1 Fraunces,Georgia,serif}
+  .ph span{display:block;font:500 9pt "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;margin-top:6px}
+  .pd{font:500 11pt "IBM Plex Mono",monospace}
+  .pt{width:100%;border-collapse:collapse}
+  .pt th{font:500 7.5pt "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;text-align:left;border-bottom:1px solid #000;padding:4px 4px}
+  .pt td{padding:3px 4px;border-bottom:.5pt solid #bbb;vertical-align:top}
+  .pt td small{display:block;font-size:7.5pt;color:#555}
+  .pt .r{text-align:right;font-family:"IBM Plex Mono",monospace;white-space:nowrap}
+  .pt tr.pc td{font:600 11pt Fraunces,Georgia,serif;border-bottom:1px solid #000;padding-top:12px}
+  .pt tr.pc td.r{font:600 10pt "IBM Plex Mono",monospace}
+  .pt tbody{break-inside:auto}
+  .pt tr{break-inside:avoid}
+  .pt tfoot td{font:600 13pt Fraunces,Georgia,serif;border-top:2px solid #000;border-bottom:0;padding-top:8px}
+  .pt tfoot td.r{font:600 12pt "IBM Plex Mono",monospace}
+  .pn{font-size:8.5pt;color:#333;margin:10px 0 0}
+  .sig{display:flex;gap:16mm;margin-top:16mm;break-inside:avoid}
+  .sig>div{flex:1}
+  .sig span{display:block;font:500 7.5pt "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase}
+  .sig b{display:block;font-size:11pt;min-height:16pt;margin-top:2px}
+  .sig i{display:block;border-bottom:1px solid #000;height:14mm}
+  .sig small{display:block;font-size:7.5pt;color:#555;margin-top:3px}
+}
+.btns.two button.go{background:var(--ac);color:var(--on)}
