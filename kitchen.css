@@ -102,3 +102,42 @@ button{font:inherit;color:inherit;background:none;border:0;border-radius:0;curso
 .keyscreen form button{width:14rem;background:var(--green);color:var(--on);font-family:var(--serif);font-weight:600;font-size:2.2rem;text-align:center;border-radius:0 var(--r) var(--r) 0}
 .keyscreen .err{color:var(--bad);font-size:1.5rem;min-height:2rem}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- busy: more orders than fit as big tickets ---------- */
+#app.busy .prep{display:none}
+/* A: every order as a small ticket, all on one screen; tap a ticket when it's handed over */
+.queue.dense{display:grid;gap:var(--g);overflow:hidden}
+.queue.dense .od{flex:none;min-width:0;min-height:0;text-align:left;width:100%;height:100%;display:flex;flex-direction:column;transition:background .15s}
+.queue.dense .od:active{background:var(--s2)}
+.queue.dense .od .h{height:4.6rem;padding:0 1.2rem;align-items:center;flex-shrink:0}
+.queue.dense .od .h .n{font-size:2.8rem;line-height:1}
+.queue.dense .od .h .t{font-size:1.5rem;margin:0}
+.queue.dense .od ul{flex:1;min-height:0;overflow:hidden;padding:.6rem 0}
+.queue.dense .od li{display:block;padding:.25rem 1.2rem;border:0;font-family:var(--serif);font-weight:600;font-size:1.55rem;line-height:1.2;letter-spacing:-.01em}
+.queue.dense .od li b{font-weight:700;margin-right:.2rem}
+.queue.dense .od li i{font-style:normal;font-family:var(--sans);font-weight:400;font-size:1.2rem;color:var(--mu);letter-spacing:0}
+.queue.dense .od li.dr{font-family:var(--sans);font-weight:500;font-size:1.25rem;color:var(--mu)}
+.queue.dense .od .nt{padding:.3rem 1.2rem .6rem;font-size:1.2rem;border:0;flex-shrink:0}
+.queue.dense .od.till{border:1px dashed var(--ln)}
+.queue.dense.r5 .od .h,.queue.dense.r6 .od .h{height:3.8rem}
+.queue.dense.r5 .od .h .n,.queue.dense.r6 .od .h .n{font-size:2.3rem}
+.queue.dense.r5 .od li,.queue.dense.r6 .od li{font-size:1.4rem;padding:.15rem 1.2rem}
+/* B: one cook list for every open order (left), order numbers to tap off (right) */
+.queue.batch{display:flex;gap:var(--g);overflow:hidden}
+.bb{flex:1;min-width:0;overflow-y:auto;-webkit-overflow-scrolling:touch;column-count:2;column-gap:0;column-rule:1px solid var(--ln)}
+.bi{break-inside:avoid;-webkit-column-break-inside:avoid;display:flex;align-items:center;gap:1.4rem;min-height:6.4rem;padding:.9rem 1.8rem;border-bottom:1px solid var(--ln)}
+.bi .big{font-family:var(--serif);font-weight:700;font-size:3.4rem;letter-spacing:-.03em;min-width:4.4rem;line-height:1;color:var(--green)}
+.bi .w{min-width:0;flex:1}
+.bi b{display:block;font-family:var(--serif);font-weight:600;font-size:1.9rem;letter-spacing:-.015em;line-height:1.15}
+.bi b small{font-family:var(--sans);font-weight:400;font-size:1.3rem;color:var(--mu);letter-spacing:0;margin-left:.6rem}
+.bi .who{display:flex;flex-wrap:wrap;gap:.2rem 1rem;margin-top:.4rem;font-family:var(--mono);font-size:1.25rem;font-weight:500;color:var(--mu)}
+.bi .who i{font-style:normal}.bi .who i.bad{color:var(--bad)}
+.nums{flex:0 0 38rem;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:7.2rem;align-content:start;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.nb{display:flex;align-items:center;justify-content:space-between;padding:0 1.4rem;border-right:1px solid var(--ln);border-bottom:1px solid var(--ln);transition:background .15s}
+.nb:nth-child(3n){border-right:0}
+.nb:active{background:var(--s2)}
+.nb .n{font-family:var(--serif);font-weight:600;font-size:2.8rem;letter-spacing:-.03em}
+.nb .t{font-family:var(--mono);font-size:1.3rem;font-weight:500;color:var(--mu)}
+.nb .t.warn{color:var(--warn)}
+.nb.late{background:var(--bad);color:var(--on)}.nb.late .t{color:var(--on)}
+.nb.till .n{color:var(--dim)}.nb.pre .t{color:var(--blue)}

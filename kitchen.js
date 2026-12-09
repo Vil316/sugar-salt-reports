@@ -18,7 +18,7 @@
   var PAY = { cash: 'Cash', card: 'Card', split: 'Split', online: 'Shop QR' };
 
   var st = { sales: [], live: null, pre: [], done: {}, pend: {}, menu: null, ok: true, feedOk: true, lastOk: 0, busy: false, showDone: false,
-    seen: {}, contrib: {}, ticks: {}, day: '', toast: null };
+    seen: {}, contrib: {}, ticks: {}, day: '', toast: null, layout: null };
   var $ = function (id) { return document.getElementById(id); };
 
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -217,12 +217,76 @@
     return h.replace('<span class="t">0:00</span>', '')
       .replace(/ late/, '').replace('data-act="done" data-ref="pre"', 'data-act="predone"').replace('>Done<', '>All packed<');
   }
+  // Busy: more orders than fit as big tickets. Then either every order as a small ticket on one screen ('grid'),
+  // or one cook list for all orders with the order numbers beside it ('batch').
+  function layout() { return st.layout || store('kLayout') || CFG.layout || 'grid'; }
+  function busy(O) { return !st.showDone && O.list.length + (O.pre.length ? 1 : 0) + (O.till ? 1 : 0) > 4; }
+  function smallHtml(o, M) {
+    var age = now() - o.t, till = o.kind === 'till', isNew = !st.seen[o.ref]; st.seen[o.ref] = 1;
+    var cls = 'od' + (till ? ' till' : '') + (o.kind === 'pre' ? ' pre' : '') + (!till && o.ref !== 'pre' && age >= LATE ? ' late' : '') + (isNew ? ' in' : '');
+    var t = till ? '—' : o.ref === 'pre' ? '' : mmss(age), tc = !till && age >= AMBER && age < LATE ? ' warn' : '';
+    var act = till ? '' : o.ref === 'pre' ? ' data-act="predone"' : ' data-act="done" data-ref="' + esc(o.ref) + '"';
+    return '<button class="' + cls + '"' + act + (o.ref !== 'pre' && !till ? ' data-t="' + o.t + '"' : '') + '><div class="h"><span class="n">' + esc(o.no) + '</span><span class="t' + tc + '">' + t + '</span></div><ul>'
+      + o.lines.map(function (l) {
+        var drink = M.drink[l.id], sub = [l.ch].concat(l.mods).filter(Boolean).join(' · ');
+        return '<li' + (drink ? ' class="dr"' : '') + '><b>' + esc(l.q) + '</b> ' + esc(l.n) + (sub ? ' <i>' + esc(sub) + '</i>' : '') + '</li>';
+      }).join('') + '</ul>' + (o.note ? '<div class="nt">' + esc(o.note) + '</div>' : '') + '</button>';
+  }
+  function allTickets(O) {
+    var pre = O.pre.length ? [preTicket(O)] : [];
+    return O.list.concat(lunchCooking() ? pre : []).concat(O.till ? [O.till] : []).concat(lunchCooking() ? [] : pre);
+  }
+  function preTicket(O) {
+    var agg = {}, keys = [];
+    O.pre.forEach(function (o) { o.lines.forEach(function (l) {
+      var k = l.n + (l.mods.length ? ' · ' + l.mods.join(' · ') : '');
+      if (!agg[k]) { agg[k] = { id: l.id, n: l.n, ch: '', q: 0, mods: l.mods }; keys.push(k); } agg[k].q += l.q;
+    }); });
+    keys.sort(function (a, c) { return agg[c].q - agg[a].q; });
+    return { ref: 'pre', kind: 'pre', no: 'Lunch · ' + O.pre.length, t: now(), lines: keys.map(function (k) { return agg[k]; }) };
+  }
+  function gridHtml(O) {
+    var T = allTickets(O), n = T.length, cols = n <= 8 ? 4 : n <= 15 ? 5 : n <= 24 ? 6 : 7, rows = Math.ceil(n / cols);
+    return { cls: 'queue dense r' + Math.min(rows, 6), style: 'grid-template-columns:repeat(' + cols + ',minmax(0,1fr));grid-template-rows:repeat(' + rows + ',minmax(0,1fr))',
+      html: T.map(function (o) { return smallHtml(o, O.M); }).join('') };
+  }
+  function batchHtml(O) {
+    var T = allTickets(O).filter(function (o) { return o.ref !== 'pre'; }), items = {}, keys = [];
+    var src = T.concat(lunchCooking() ? O.pre : []);
+    src.forEach(function (o) {
+      if (o.kind === 'till') return;
+      o.lines.forEach(function (l) {
+        if (O.M.drink[l.id]) return;
+        var sub = [l.ch].concat(l.mods).filter(Boolean).join(' · '), k = l.n + '|' + sub;
+        var e = items[k] || (items[k] = { n: l.n, sub: sub, q: 0, who: {}, order: [], late: {} });
+        if (!items[k].q && !e.order.length) keys.push(k);
+        e.q += l.q; if (!(o.no in e.who)) e.order.push(o.no); e.who[o.no] = (e.who[o.no] || 0) + l.q;
+        if (now() - o.t >= LATE && o.kind !== 'pre') e.late[o.no] = 1;
+      });
+    });
+    keys.sort(function (a, b) { return items[b].q - items[a].q || items[a].n.localeCompare(items[b].n); });
+    var left = '<div class="bb box">' + (keys.length ? keys.map(function (k) {
+      var e = items[k];
+      return '<div class="bi"><span class="big">' + num(e.q) + '</span><div class="w"><b>' + esc(e.n) + (e.sub ? '<small>' + esc(e.sub) + '</small>' : '') + '</b>'
+        + '<span class="who">' + e.order.map(function (no) { return '<i' + (e.late[no] ? ' class="bad"' : '') + '>' + esc(no) + (e.who[no] > 1 ? '×' + e.who[no] : '') + '</i>'; }).join('') + '</span></div></div>';
+    }).join('') : '<div class="qe">Nothing to cook</div>') + '</div>';
+    var nums = allTickets(O).map(function (o) {
+      var age = now() - o.t, till = o.kind === 'till', pre = o.ref === 'pre';
+      var cls = 'nb' + (till ? ' till' : '') + (pre ? ' pre' : '') + (!till && !pre && age >= LATE ? ' late' : '');
+      var act = till ? '' : pre ? ' data-act="predone"' : ' data-act="done" data-ref="' + esc(o.ref) + '"';
+      return '<button class="' + cls + '"' + act + (!till && !pre ? ' data-t="' + o.t + '"' : '') + '><span class="n">' + esc(pre ? 'Lunch' : o.no) + '</span><span class="t' + (!till && !pre && age >= AMBER && age < LATE ? ' warn' : '') + '">' + (till ? 'till' : pre ? '\u00d7' + O.pre.length : mmss(age)) + '</span></button>';
+    }).join('');
+    return { cls: 'queue batch', style: '', html: left + '<div class="nums box">' + nums + '</div>' };
+  }
   function renderQueue(O) {
-    var html, n = O.list.length + O.pre.length;
+    var html, n = O.list.length + O.pre.length, q = $('queue'), y = q.scrollTop, x = q.scrollLeft, cls = 'queue' + (st.showDone ? ' list' : ''), style = '';
+    $('app').className = busy(O) ? 'busy' : '';
     if (st.showDone) {
       var g = O.gone.slice().sort(function (a, b) { return b.t - a.t; });
       html = '<div class="qh"><span class="cap">Done here today</span><button class="cap" data-act="showdone" style="color:var(--tx)">Back</button></div>'
         + (g.length ? g.map(function (o) { return orderHtml(o, O.M, true); }).join('') : '<div class="qe">None yet</div>');
+    } else if (busy(O)) {
+      var r = layout() === 'batch' ? batchHtml(O) : gridHtml(O); html = r.html; cls = r.cls; style = r.style;
     } else {
       html = O.list.map(function (o) { return orderHtml(o, O.M, false); }).join('')
         + (lunchCooking() ? preBlock(O) : '')
@@ -230,7 +294,7 @@
         + (!lunchCooking() ? preBlock(O) : '')
         + (!n && !O.till ? '<div class="qe">No orders</div>' : '');
     }
-    var q = $('queue'), y = q.scrollTop, x = q.scrollLeft; q.className = 'queue' + (st.showDone ? ' list' : ''); q.innerHTML = html; q.scrollTop = y; q.scrollLeft = x;
+    q.className = cls; q.setAttribute('style', style); q.innerHTML = html; q.scrollTop = y; q.scrollLeft = x;
   }
   function renderTop(O) {
     $('cook').innerHTML = '<b>' + O.list.length + '</b> to cook';
@@ -249,9 +313,9 @@
   // Timers and colours change every second without redrawing the screen.
   function tick() {
     $('clock').textContent = hhmm(now());
-    var els = document.querySelectorAll('.od[data-t]');
+    var els = document.querySelectorAll('[data-t]');
     for (var i = 0; i < els.length; i++) {
-      var el = els[i]; if (/\b(till|gone|pre)\b/.test(el.className)) continue;
+      var el = els[i]; if (/\b(till|gone|pre)\b/.test(el.className) || el.closest('.list')) continue;
       var age = now() - +el.getAttribute('data-t'), t = el.querySelector('.t');
       if (t) { t.textContent = mmss(age); t.className = 't' + (age >= AMBER && age < LATE ? ' warn' : ''); }
       if (age >= LATE && el.className.indexOf(' late') < 0) el.className += ' late';
