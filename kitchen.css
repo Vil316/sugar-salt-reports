@@ -162,3 +162,5 @@ button{font:inherit;color:inherit;background:none;border:0;border-radius:0;curso
 .lr.till{opacity:.55}
 .lr.pre .n{font-size:2.6rem}.lr.pre .m{color:var(--blue)}
 .lst.c3 .lr .n{font-size:2.8rem;min-width:4.8rem}.lst.c3 .lr .it{font-size:1.65rem}.lst.c3 .lr{padding:.9rem 1.4rem .8rem;gap:1.2rem}
+/* first tap of a double tap */
+.armed{background:var(--s2)!important}

@@ -12,7 +12,7 @@
   var CFG = window.SSKitchenConfig || {};
   if (CFG.url) SB.url = CFG.url; if (CFG.key) SB.key = CFG.key;
   var R = window.SSRecipes;
-  var POLL = CFG.poll || 4000, AMBER = 3 * 60000, LATE = 5 * 60000;
+  var POLL = CFG.poll || 4000, AMBER = 3 * 60000, LATE = 5 * 60000, DBL = 500;
   var BELL = CFG.bell || { 1: '13:10', 2: '13:10', 3: '13:10', 4: '12:20', 5: '12:20' };   // school lunch bell by weekday
   var STATIONS = [['grill', 'Grill'], ['fryer', 'Fryer'], ['hot', 'Hot pots'], ['oven', 'Oven'], ['cold', 'Cold'], ['bread', 'Bread']];
   var PAY = { cash: 'Cash', card: 'Card', split: 'Split', online: 'Shop QR' };
@@ -384,6 +384,17 @@
     var b = ev.target.closest('[data-act]'); if (!b) return;
     var a = b.getAttribute('data-act'), ref = b.getAttribute('data-ref');
     wake();
+    /* Done needs a double tap, so a stray touch by the fryer never clears an order. */
+    if (a === 'done' || a === 'predone') {
+      var key = a + '|' + (ref || ''), t0 = Date.now();
+      if (!st.arm || st.arm.key !== key || t0 - st.arm.at > DBL) {
+        clearTimeout(st.armT); document.querySelectorAll('.armed').forEach(function (e) { e.classList.remove('armed'); });
+        st.arm = { key: key, at: t0 }; b.classList.add('armed');
+        st.armT = setTimeout(function () { st.arm = null; b.classList.remove('armed'); }, DBL);
+        return;
+      }
+      clearTimeout(st.armT); st.arm = null;
+    }
     if (a === 'tick') {
       var k = b.getAttribute('data-k'), O = orders(), tot = prep(O), e = tot[k]; if (!e) return;
       st.ticks[k] = (st.ticks[k] || 0) >= e.q - 1e-9 ? 0 : e.q; saveTicks(); render();
