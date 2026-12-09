@@ -15,7 +15,7 @@
   var POLL = CFG.poll || 4000, AMBER = 3 * 60000, LATE = 5 * 60000, DBL = 500;
   var BELL = CFG.bell || { 1: '13:10', 2: '13:10', 3: '13:10', 4: '12:20', 5: '12:20' };   // school lunch bell by weekday
   var STATIONS = [['grill', 'Grill'], ['fryer', 'Fryer'], ['hot', 'Hot pots'], ['oven', 'Oven'], ['cold', 'Cold'], ['bread', 'Bread']];
-  var PAY = { cash: 'Cash', card: 'Card', split: 'Split', online: 'Shop QR' };
+  var PAY = { cash: 'Cash', card: 'Card', split: 'Split', online: 'Shop QR', uber: 'Uber Eats', je: 'Just Eat' };
 
   var st = { sales: [], live: null, pre: [], done: {}, pend: {}, menu: null, ok: true, feedOk: true, lastOk: 0, busy: false, showDone: false,
     seen: {}, contrib: {}, ticks: {}, day: '', toast: null, layout: null };

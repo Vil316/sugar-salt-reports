@@ -40,15 +40,17 @@
 
   function sales() { return st.rows ? st.rows.sales : []; }
   /* Same sums as the till's Today screen: voids don't count, refunds count on the day they were given. */
+  /* Uber Eats / Just Eat orders (till 1.34): paid on the app, so not cash and not card */
+  var APPS = { uber: 'Uber Eats', je: 'Just Eat' };
   function sum(a, b) {
-    var r = { n: 0, sales: 0, cash: 0, card: 0, ref: 0, refN: 0, refCash: 0, voidN: 0, voidAmt: 0, disc: 0, discN: 0, items: {}, hours: {}, orders: [] };
+    var r = { n: 0, sales: 0, cash: 0, card: 0, uber: 0, je: 0, uberN: 0, jeN: 0, ref: 0, refN: 0, refCash: 0, voidN: 0, voidAmt: 0, disc: 0, discN: 0, items: {}, hours: {}, orders: [] };
     sales().forEach(function (s) {
       if (s.t >= a && s.t < b) {
         r.orders.push(s);
         if (s.void) { r.voidN++; r.voidAmt += s.total; }
         else {
           var c = s.pay === 'cash' ? s.total : s.pay === 'split' ? (s.cash || 0) : 0;
-          r.n++; r.sales += s.total; r.cash += c; r.card += s.total - c; if (s.pay === 'online') r.online = (r.online || 0) + s.total;
+          r.n++; r.sales += s.total; r.cash += c; if (APPS[s.pay]) { r[s.pay] += s.total; r[s.pay + 'N']++; } else r.card += s.total - c; if (s.pay === 'online') r.online = (r.online || 0) + s.total;
           if (s.disc) { r.discN++; r.disc += s.disc; }
           var h = new Date(s.t).getHours(), e = r.hours[h] || (r.hours[h] = { n: 0, amt: 0 }); e.n++; e.amt += s.total;
           (s.items || []).forEach(function (i) { if (i.n === 'Carrier bag') return; var x = r.items[i.n] || (r.items[i.n] = { q: 0, amt: 0 }); x.q += i.q; x.amt += i.amt; });
@@ -56,7 +58,7 @@
       }
       (s.refunds || []).forEach(function (f) {
         if (f.t < a || f.t >= b) return;
-        r.refN++; r.ref += f.amt; if (f.pay === 'cash') { r.refCash += f.amt; r.cash -= f.amt; } else r.card -= f.amt;
+        r.refN++; r.ref += f.amt; if (f.pay === 'cash') { r.refCash += f.amt; r.cash -= f.amt; } else if (APPS[f.pay]) r[f.pay] -= f.amt; else r.card -= f.amt;
         (f.items || []).forEach(function (y) { var it = (s.items || [])[y.i]; if (!it || it.n === 'Carrier bag' || !r.items[it.n]) return; r.items[it.n].q -= y.q; r.items[it.n].amt -= Math.round(it.amt * y.q / it.q); });
       });
     });
@@ -112,7 +114,8 @@
       + '<div><span>Cash</span><b>' + fmt(r.cash) + '</b><div class="mix"><i style="width:' + cashP + '%;background:var(--amb)"></i></div></div>'
       + '<div><span>' + (r.online ? 'Card &amp; online' : 'Card') + '</span><b>' + fmt(r.card) + '</b><div class="mix"><i style="width:' + (r.total > 0 ? 100 - cashP : 0) + '%;background:var(--ac)"></i></div></div>'
       + '<div><span>Refunds</span><b' + (r.refN ? ' class="warn"' : '') + '>' + fmt(r.ref) + '</b><small>' + r.refN + (r.refN === 1 ? ' refund' : ' refunds') + '</small></div>'
-      + '<div><span>Voids · discounts</span><b>' + r.voidN + ' · ' + fmt(r.disc) + '</b><small>' + fmt(r.voidAmt) + ' voided</small></div></div>';
+      + '<div><span>Voids · discounts</span><b>' + r.voidN + ' · ' + fmt(r.disc) + '</b><small>' + fmt(r.voidAmt) + ' voided</small></div>'
+      + (r.uberN || r.jeN || r.uber || r.je ? ['uber', 'je'].map(function (k) { return '<div><span>' + APPS[k] + '</span><b>' + fmt(r[k]) + '</b><small>' + r[k + 'N'] + (r[k + 'N'] === 1 ? ' order' : ' orders') + '</small></div>'; }).join('') : '') + '</div>';
     h += daysChart(p, today) + hoursChart(r) + sellers(r) + (st.p === 'day' ? orders(r) : '');
     h += '<p class="foot">From the till\'s cloud backup. A sale shows here within a minute when the till has internet.</p>';
     $('main').innerHTML = h;
@@ -153,7 +156,7 @@
   function orders(r) {
     var os = r.orders.slice().reverse(), shown = st.all ? os : os.slice(0, 12);
     if (!os.length) return '';
-    var pay = function (s) { return s.pay === 'card' ? 'Card' : s.pay === 'split' ? 'Split' : s.pay === 'online' ? 'Online' : 'Cash'; };
+    var pay = function (s) { return APPS[s.pay] || (s.pay === 'card' ? 'Card' : s.pay === 'split' ? 'Split' : s.pay === 'online' ? 'Online' : 'Cash'); };
     return '<section class="sec"><h2>Orders<span>' + os.length + '</span></h2><table class="ord">' + shown.map(function (s) {
       var items = (s.items || []).map(function (i) { return (i.q > 1 ? i.q + '× ' : '') + i.n; }).join(', ');
       var rf = (s.refunds || []).reduce(function (a, f) { return a + f.amt; }, 0);
