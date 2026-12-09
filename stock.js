@@ -7,6 +7,9 @@
   var SB = { url: 'https://pubrkjkhjfvtoxmvoclu.supabase.co', key: 'sb_publishable_FngnHUpUDsnC29QFyawY-g_VPfZFenx' };
   if (window.SSStockConfig) SB = window.SSStockConfig;   // tests point it elsewhere
   var LS = 'ssStock1';
+  /* Items whose price Vilson's sheet marks as assumed. Shown with "check price" until he saves the item once. */
+  var CHECK = { 'chicken-tikka': 1, 'doner-meat': 1, 'milk': 1, 'salad-boxes': 1, 'coffee-cups': 1, 'wooden-coffee-stirrers': 1, 'soup-cups-lids-16oz': 1, 'sauce-pots-lids': 1, 'napkins': 1 };
+  function needsCheck(it) { return CHECK[it.k] && !it.ok && !it.added; }
   var $ = function (id) { return document.getElementById(id); };
   var S = null, C = null, view = { tab: 'count', cat: null, edit: null }, sync = { state: 'idle', at: null, err: '' }, timer = 0;
 
@@ -105,7 +108,10 @@
   }
   function stepper(it, f, label) {
     var v = it[f];
-    return '<div class="stp' + (v == null ? ' nil' : '') + '"><span>' + esc(label) + '</span>' +
+    var fr = '';
+    if (f === 'packs') { var part = v == null ? -1 : Math.round((v - Math.floor(v)) * 100) / 100;
+      fr = '<em class="fr">' + [[0.25, '¼'], [0.5, '½'], [0.75, '¾']].map(function (x) { return '<button data-k="' + it.k + '" data-frac="' + x[0] + '"' + (part === x[0] ? ' class="on"' : '') + ' aria-label="' + x[1] + ' of a pack">' + x[1] + '</button>'; }).join('') + '</em>'; }
+    return '<div class="stp' + (v == null ? ' nil' : '') + '"><span>' + esc(label) + fr + '</span>' +
       '<div><button data-k="' + it.k + '" data-f="' + f + '" data-d="-1" aria-label="Less">−</button>' +
       '<input inputmode="decimal" data-k="' + it.k + '" data-f="' + f + '" value="' + num(v) + '" placeholder="–" aria-label="' + esc(it.name + ' ' + label) + '">' +
       '<button data-k="' + it.k + '" data-f="' + f + '" data-d="1" aria-label="More">+</button></div></div>';
@@ -113,15 +119,19 @@
   function itemRow(it) {
     var one = it.per === 1;
     return '<div class="it' + (counted(it) ? ' done' : '') + '" id="it-' + it.k + '">' +
-      '<button class="nm" data-edit="' + it.k + '"><b>' + esc(it.name) + '</b><span>' +
+      '<button class="nm" data-edit="' + it.k + '"><b>' + esc(it.name) + '</b><span>' + (needsCheck(it) ? '<em class="chk">Check price</em>' : '') +
         (one ? esc(money(it.pp)) + ' a ' + esc(it.unit === 'each' ? 'item' : it.unit) : 'Pack of ' + num(it.per) + ' ' + esc(it.unit === 'each' ? '' : plural(it.unit, it.per)) + ' · ' + money(it.pp)) +
       '</span></button>' +
       '<div class="val">' + (counted(it) ? money(value(it)) : '') + '</div>' +
-      '<div class="stps' + (one ? ' one' : '') + '">' + stepper(it, 'packs', one ? (it.unit === 'each' ? 'Count' : plural(it.unit, 2)) : 'Full packs') +
+      '<div class="stps' + (one ? ' one' : '') + '">' + stepper(it, 'packs', one ? (it.unit === 'each' ? 'Count' : plural(it.unit, 2)) : 'Packs') +
         (one ? '' : stepper(it, 'loose', 'Loose ' + (it.unit === 'each' ? 'items' : plural(it.unit, 2)))) + '</div></div>';
   }
   function list() {
-    return '<div class="its">' + inCat(view.cat).map(itemRow).join('') + '</div>' +
+    var q = (view.q || '').trim().toLowerCase();
+    var sb = '<div class="srch"><input id="q" type="search" placeholder="Find an item" value="' + esc(view.q || '') + '" autocomplete="off">' + (q ? '<button data-clear="1" aria-label="Clear">×</button>' : '') + '</div>';
+    if (q) { var hits = live().filter(function (it) { return (it.name + ' ' + it.sup).toLowerCase().indexOf(q) >= 0; });
+      return sb + '<div class="its" id="its">' + (hits.length ? hits.map(itemRow).join('') : '<p class="hint">Nothing called that. Add it with + in its group.</p>') + '</div>'; }
+    return sb + '<div class="its" id="its">' + inCat(view.cat).map(itemRow).join('') + '</div>' +
       '<button class="add" data-add="1"><i>+</i>Add an item to ' + esc(view.cat) + '</button>';
   }
   function check() {
@@ -158,7 +168,7 @@
     var units = ['each', 'kg', 'litre', 'can', 'bottle', 'tin', 'jar', 'slice', 'roll', 'box', 'bag', 'case'];
     if (units.indexOf(f.unit) < 0) units.push(f.unit);
     return '<form class="form" id="ed"><button type="button" class="backbtn" data-back="1"><i>‹</i>Back</button>' +
-      '<h2>' + (it ? esc(it.name) : 'New item') + '</h2>' +
+      '<h2>' + (it ? esc(it.name) : 'New item') + '</h2>' + (it && needsCheck(it) ? '<p class="note">Your sheet says this price is a guess. Check it against an invoice, then press Save.</p>' : '') +
       '<label><span>Name</span><input name="name" value="' + esc(f.name) + '" required></label>' +
       '<label><span>Group</span><select name="cat">' + cats().concat(cats().indexOf(f.cat) < 0 ? [f.cat] : []).map(function (c) { return '<option' + (c === f.cat ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select></label>' +
       '<label class="money"><span>Price of one pack</span><b>£</b><input name="pp" inputmode="decimal" value="' + (f.pp == null ? '' : (f.pp / 100).toFixed(2)) + '"></label>' +
@@ -241,7 +251,9 @@
     var t = e.target.closest('button,tr[data-go]'); if (!t) return;
     var d = t.dataset;
     if (d.tab) { view.tab = d.tab; view.edit = null; paint(); window.scrollTo(0, 0); return; }
-    if (d.cat) { view.cat = d.cat; paint(); window.scrollTo(0, $('subs').offsetTop - 0 > window.scrollY ? window.scrollY : 0); return; }
+    if (d.clear) { view.q = ''; paint(); return; }
+    if (d.cat) { view.q = ''; view.cat = d.cat; paint(); window.scrollTo(0, $('subs').offsetTop - 0 > window.scrollY ? window.scrollY : 0); return; }
+    if (d.frac) { var fi = find(d.k), whole = Math.floor(fi.packs || 0), was = fi.packs == null ? -1 : Math.round(((fi.packs || 0) - whole) * 100) / 100, fv = +d.frac; setQty(fi, 'packs', was === fv ? whole : whole + fv); return; }
     if (d.f && d.d) { var it = find(d.k), cur = it[d.f]; var nv = cur == null ? (+d.d > 0 ? 1 : 0) : Math.max(0, Math.round((cur + +d.d) * 1000) / 1000); setQty(it, d.f, nv); return; }
     if (d.edit) { view.edit = d.edit; paint(); window.scrollTo(0, 0); return; }
     if (d.add) { view.edit = 'new'; paint(); window.scrollTo(0, 0); return; }
@@ -266,6 +278,7 @@
   });
   document.addEventListener('input', function (e) {
     var t = e.target;
+    if (t.id === 'q') { view.q = t.value; var tmp = document.createElement('div'); tmp.innerHTML = list(); $('its').outerHTML = tmp.querySelector('#its').outerHTML; var add = $('main').querySelector('.add'); if (add) add.hidden = !!view.q.trim(); var srch = $('main').querySelector('.srch'); var cl = srch.querySelector('button'); if (view.q.trim() && !cl) srch.insertAdjacentHTML('beforeend', '<button data-clear="1" aria-label="Clear">×</button>'); if (!view.q.trim() && cl) cl.remove(); return; }
     if (t.dataset.f) { var raw = t.value.replace(',', '.').trim(); var v = raw === '' ? null : parseFloat(raw); if (raw !== '' && (isNaN(v) || v < 0)) return; setQty(find(t.dataset.k), t.dataset.f, v); return; }
     if (t.dataset.c) { C[t.dataset.c] = t.value; saveLocal(); if (t.dataset.c === 'title' || t.dataset.c === 'date') { var cap = $('hero').querySelector('.cap'); cap.textContent = C.title + ' · ' + dayName(C.date); } }
   });
@@ -279,7 +292,7 @@
     var per = parseFloat(String(f.per.value).replace(',', '.')); if (!(per > 0)) { toast('Units in a pack must be more than 0', true); return; }
     var it = view.edit === 'new' ? null : find(view.edit);
     if (!it) { var k = slug(name); while (find(k)) k += '-2'; it = { k: k, packs: null, loose: null, added: true }; C.items.push(it); }
-    it.name = name; it.cat = f.cat.value; it.pp = pp; it.per = per; it.unit = f.unit.value; it.sup = f.sup.value.trim(); it.note = f.note.value.trim();
+    it.ok = true; it.name = name; it.cat = f.cat.value; it.pp = pp; it.per = per; it.unit = f.unit.value; it.sup = f.sup.value.trim(); it.note = f.note.value.trim();
     view.cat = it.cat; view.edit = null; view.newCat = null; saveLocal(); paint();
     var r = $('it-' + it.k); if (r) r.scrollIntoView({ block: 'center' }); toast('Saved');
   });
