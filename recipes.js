@@ -21,7 +21,7 @@ window.SSRecipes = {
     omelette: { n: 'Omelettes', u: '', st: 'grill', o: 10 },
     chips: { n: 'Chips', u: 'portions', st: 'fryer', o: 1 },
     peri: { n: 'Peri peri', u: 'shaken', st: 'fryer', o: 2 },
-    cheese: { n: 'Grated cheese', u: 'portions', st: 'hot', o: 1 },
+    cheese: { n: 'Cheese', u: 'portions', st: 'hot', o: 1 },
     curry: { n: 'Curry sauce', u: 'portions', st: 'hot', o: 2 },
     beans: { n: 'Beans', u: 'portions', st: 'hot', o: 3 },
     gravy: { n: 'Gravy', u: 'portions', st: 'hot', o: 4 },

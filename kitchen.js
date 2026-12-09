@@ -159,8 +159,7 @@
 
   /* ---------- drawing ---------- */
   function renderPrep(O) {
-    var tot = prep(O), late = {}, html = '', boxes = 0;
-    O.list.forEach(function (o) { if (now() - o.t >= LATE) late[o.no] = 1; });
+    var tot = prep(O), html = '', boxes = 0;
     STATIONS.forEach(function (S) {
       var rows = Object.keys(tot).map(function (k) { return tot[k]; }).filter(function (e) { return ingDef(e.k).st === S[0] && e.q > 0.001; });
       if (!rows.length) return;
@@ -174,18 +173,14 @@
       html += '<div class="st box"><div class="bh"><span class="cap">' + S[1] + '</span><span class="cap">' + esc(right) + '</span></div>';
       rows.forEach(function (e) {
         var d = ingDef(e.k), tk = st.ticks[e.k] || 0, left = e.q - tk, ok = left < 1e-9, part = tk > 0 && !ok;
-        var who = e.order.map(function (n) { var q = e.who[n]; return '<i' + (late[n] ? ' class="bad"' : '') + '>' + esc(n) + (q > 1.01 || (q % 1) ? '×' + num(q) : '') + '</i>'; });
-        if (e.till) who.push('<i class="till">till' + (e.till > 1 ? ' ×' + num(e.till) : '') + '</i>');
         html += '<button class="ing' + (ok ? ' ok' : '') + (part ? ' part' : '') + '" data-act="tick" data-k="' + esc(e.k) + '">'
           + '<span class="big c-' + colour + '">' + num(ok ? e.q : left) + (part ? '<small>/' + num(e.q) + '</small>' : '') + '</span>'
-          + '<span class="nm"><b>' + esc(d.n) + (d.u ? '<small>' + esc(d.u) + '</small>' : '') + '</b>'
-          + '<span class="who">' + who.join('') + '</span></span></button>';
+          + '<span class="nm">' + esc(d.n) + (d.u ? '<small>' + esc(d.u) + '</small>' : '') + '</span>'
+          + (e.till && !ok ? '<span class="tl">+' + num(e.till) + '</span>' : '') + '</button>';
       });
       html += '</div>'; boxes++;
     });
-    var el = $('prep');
-    el.className = 'prep' + (boxes <= 1 ? ' one' : '');
-    el.innerHTML = boxes ? html : '<div class="empty"><b>Nothing to cook</b></div>';
+    $('prep').innerHTML = boxes ? html : '<div class="empty">Nothing to cook</div>';
   }
 
   function lineHtml(l, M) {
@@ -205,7 +200,8 @@
       + '<ul>' + o.lines.map(function (l) { return lineHtml(l, M); }).join('') + '</ul>'
       + (o.note ? '<div class="nt">' + esc(o.note) + '</div>' : '');
     if (extra) h += '<button class="back" data-act="undone" data-ref="' + esc(o.ref) + '">Bring back</button>';
-    else if (o.kind !== 'till') h += '<button class="done" data-act="done" data-ref="' + esc(o.ref) + '">Done</button>';
+    else if (o.kind === 'till') h += '<div class="foot cap">Not paid yet</div>';
+    else h += '<button class="done" data-act="done" data-ref="' + esc(o.ref) + '">Done</button>';
     return h + '</div>';
   }
   function preBlock(O) {
@@ -216,9 +212,9 @@
       if (!agg[k]) { agg[k] = { id: l.id, n: l.n, ch: '', q: 0, mods: l.mods }; keys.push(k); } agg[k].q += l.q;
     }); });
     keys.sort(function (a, c) { return agg[c].q - agg[a].q; });
-    var o = { ref: 'pre', kind: 'pre', no: 'Lunch', name: '· ' + O.pre.length, t: now(), tag: 'Pre-orders' + (b ? ' · bell ' + hhmm(b) : ''), lines: keys.map(function (k) { return agg[k]; }) };
+    var o = { ref: 'pre', kind: 'pre', no: 'Lunch', name: '', t: now(), tag: O.pre.length + ' pre-order' + (O.pre.length === 1 ? '' : 's') + (b ? ' · bell ' + hhmm(b) : ''), lines: keys.map(function (k) { return agg[k]; }) };
     var h = orderHtml(o, O.M, false);
-    return h.replace('<span class="t">0:00</span>', '<span class="t">' + (lunchCooking() ? 'now' : (b ? hhmm(b) : '')) + '</span>')
+    return h.replace('<span class="t">0:00</span>', '')
       .replace(/ late/, '').replace('data-act="done" data-ref="pre"', 'data-act="predone"').replace('>Done<', '>All packed<');
   }
   function renderQueue(O) {
@@ -228,14 +224,13 @@
       html = '<div class="qh"><span class="cap">Done here today</span><button class="cap" data-act="showdone" style="color:var(--tx)">Back</button></div>'
         + (g.length ? g.map(function (o) { return orderHtml(o, O.M, true); }).join('') : '<div class="qe">None yet</div>');
     } else {
-      html = '<div class="qh"><span class="cap">Orders</span><span class="cap">oldest first</span></div>'
-        + O.list.map(function (o) { return orderHtml(o, O.M, false); }).join('')
+      html = O.list.map(function (o) { return orderHtml(o, O.M, false); }).join('')
         + (lunchCooking() ? preBlock(O) : '')
         + (O.till ? orderHtml(O.till, O.M, false) : '')
         + (!lunchCooking() ? preBlock(O) : '')
         + (!n && !O.till ? '<div class="qe">No orders</div>' : '');
     }
-    var q = $('queue'), y = q.scrollTop; q.innerHTML = html; q.scrollTop = y;
+    var q = $('queue'), y = q.scrollTop, x = q.scrollLeft; q.className = 'queue' + (st.showDone ? ' list' : ''); q.innerHTML = html; q.scrollTop = y; q.scrollLeft = x;
   }
   function renderTop(O) {
     $('cook').innerHTML = '<b>' + O.list.length + '</b> to cook';
