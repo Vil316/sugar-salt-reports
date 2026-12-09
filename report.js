@@ -157,7 +157,7 @@
     return '<section class="sec"><h2>Orders<span>' + os.length + '</span></h2><table class="ord">' + shown.map(function (s) {
       var items = (s.items || []).map(function (i) { return (i.q > 1 ? i.q + '× ' : '') + i.n; }).join(', ');
       var rf = (s.refunds || []).reduce(function (a, f) { return a + f.amt; }, 0);
-      return '<tr class="' + (s.void ? 'void' : '') + '"><td class="n">' + esc(s.no) + ' · ' + hhmm(s.t) + '</td><td>' + esc(items) + '<small>' + pay(s) + (s.void ? ' · void' : '') + (rf ? ' · ' + fmt(rf) + ' refunded' : '') + (s.note ? ' · ' + esc(s.note) : '') + '</small></td><td class="r">' + fmt(s.total) + '</td></tr>';
+      return '<tr class="' + (s.void ? 'void' : '') + '"><td class="n">' + esc((s.pno ? 'P' + s.pno : s.lt ? 'L' + s.no : s.no)) + ' · ' + hhmm(s.t) + '</td><td>' + esc(items) + '<small>' + pay(s) + (s.void ? ' · void' : '') + (rf ? ' · ' + fmt(rf) + ' refunded' : '') + (s.note ? ' · ' + esc(s.note) : '') + '</small></td><td class="r">' + fmt(s.total) + '</td></tr>';
     }).join('') + '</table>' + (os.length > shown.length ? '<button class="more" data-act="all">Show all ' + os.length + ' orders</button>' : '') + '</section>';
   }
 

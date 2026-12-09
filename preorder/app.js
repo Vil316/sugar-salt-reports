@@ -54,14 +54,16 @@ async function loadMenu() {
   skew = d.getTime() - Date.now();
   SETS = M.sets || {}; SAUCES = M.sauces || [];
   ALL = {};
-  CATS = TABS.map(t => ({ ...t, items: M.items.filter(i => i.tab === t.t).map(i => (ALL[i.id] = { id: i.id, n: i.name, p: i.price, left: i.left, set: i.set, a: i.allergens, m: i.may || [], c: t.c })) })).filter(c => c.items.length);
+  CATS = TABS.map(t => ({ ...t, items: M.items.filter(i => i.tab === t.t).map(i => (ALL[i.id] = { id: i.id, t: t.t, n: i.name, p: i.price, left: i.left, set: i.set, a: i.allergens, m: i.may || [], c: t.c })) })).filter(c => c.items.length);
   // keep only lines still on the menu
   Object.keys(S.q).forEach(k => { if (!ALL[bid(k)]) delete S.q[k]; });
   if (S.cat >= CATS.length) S.cat = 0;
 }
 
 // ---------- order lines: key = id|sauce|extra+extra ----------
-const grp = i => { const st = i.set && SETS[i.set]; if (!st) return null; return { ex: (st.options || []).filter(o => !(i.id === 'peri' && o.name === 'Upgrade to Peri Peri')).map(o => [o.name, o.price]), sp: st.sauce }; };
+// Salt (free) on the Chips tab, but not on Peri Peri chips: they're salted already (Vilson, 9 Dec 2026).
+const salty = i => i.t === 'Chips' && i.id !== 'peri';
+const grp = i => { const st = i.set && SETS[i.set]; if (!st && !salty(i)) return null; const ex = ((st && st.options) || []).filter(o => !(i.id === 'peri' && o.name === 'Upgrade to Peri Peri')).map(o => [o.name, o.price]); if (salty(i)) ex.unshift(['Salt', 0]); return { ex, sp: st ? st.sauce : null }; };
 const xprice = (id, x) => { const g = grp(ALL[id]); const e = g && g.ex.find(e => e[0] === x); return e ? e[1] : (g && g.sp) || 0; };
 const bid = k => k.split('|')[0], sau = k => k.split('|')[1] || '', ext = k => (k.split('|')[2] || '').split('+').filter(Boolean);
 const mk = (id, sc, ex) => [id, sc || '', ex.slice().sort().join('+')].join('|').replace(/\|+$/, '');
@@ -128,7 +130,7 @@ function renderPanel(anim) {
   if (!i) { placePanel(); p.innerHTML = `<div class="ph"><div class="nm" style="color:var(--mu);font-family:var(--sans);font-size:14px;font-weight:400">${shut() ? esc(shutText()) : 'Tap a tile to add it. Its allergens show here.'}</div></div>`; return; }
   const q = S.q[S.cur] || 0, sc = sau(S.cur), ex = ext(S.cur);
   const gp = grp(i), exs = gp ? gp.ex : [], pl = v => v ? (v < 100 ? v + 'p' : '£' + num(v)) : 'free';
-  const er = exs.length ? `<div class="arow"><span class="cap">Extras</span><div class="sgrid" style="--sc:${Math.min(exs.length, 4)}">${exs.map(e => `<button data-extra="${esc(e[0])}" class="${ex.includes(e[0]) ? 'on' : ''}">${esc(e[0])}<small>+${pl(e[1])}</small></button>`).join('')}</div></div>` : '';
+  const er = exs.length ? `<div class="arow"><span class="cap">Extras</span><div class="sgrid" style="--sc:${Math.min(exs.length, 4)}">${exs.map(e => `<button data-extra="${esc(e[0])}" class="${ex.includes(e[0]) ? 'on' : ''}">${esc(e[0])}<small>${e[1] ? '+' + pl(e[1]) : 'Free'}</small></button>`).join('')}</div></div>` : '';
   const sr = gp && gp.sp != null && SAUCES.length ? `<div class="arow"><span class="cap">Sauce · ${pl(gp.sp)} · one each</span><div class="sgrid">${SAUCES.map(x => `<button data-sauce="${esc(x)}" class="${sc === x ? 'on' : ''}">${esc(x)}</button>`).join('')}</div></div>` : '';
   const known = Array.isArray(i.a);
   const g = A14.map(x => { const y = known && i.a.includes(x), m = (i.m || []).includes(x); return `<span class="${y ? 'y' : m ? 'm' : ''}">${x}</span>`; }).join('');
