@@ -89,7 +89,7 @@
     st.sales.forEach(function (s) {
       if (s.void || s.done !== false) return;
       var ref = 's' + s.t, o = { ref: ref, kind: 'sale', no: s.pno ? 'P' + s.pno : String(s.no), t: s.t, note: s.note || '',
-        tag: s.pay === 'online' ? 'Shop QR' + (s.web ? ' · ' + s.web : '') : (s.hand ? 'Card by hand' : (PAY[s.pay] || s.pay || '')),
+        tag: s.pay === 'online' ? 'Shop QR' + (s.web ? ' · ' + s.web : '') : (s.hand ? 'Card by hand' : (PAY[s.pay] || s.pay || '') + (s.coll ? ' · Collection' : (s.pay === 'uber' || s.pay === 'je') ? ' · Delivery' : '')),
         lines: saleLines(s).filter(function (l) { return l.id !== 'bag' && l.n !== 'Carrier bag'; }) };
       if (st.done[ref]) gone.push(o); else out.push(o);
     });
