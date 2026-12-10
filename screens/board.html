@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<meta name="viewport" content="width=1920">
+<title>Sugar &amp; Salt menu</title>
+<style>
+@font-face{font-family:FrI;src:url(fonts/fraunces-opsz-italic.woff2) format("woff2");font-weight:100 900;font-style:italic}
+@font-face{font-family:Fraunces;src:url(fonts/fraunces.woff2) format("woff2");font-weight:400 900}
+@font-face{font-family:Plex;src:url(fonts/plex-sans-400.woff2) format("woff2");font-weight:400}
+@font-face{font-family:Plex;src:url(fonts/plex-sans-500.woff2) format("woff2");font-weight:500}
+@font-face{font-family:Mono;src:url(fonts/plex-mono-500.woff2) format("woff2");font-weight:500}
+@font-face{font-family:Mono;src:url(fonts/plex-mono-600.woff2) format("woff2");font-weight:600}
+:root{--bg:#0F0F0E;--ln:#2A2927;--tx:#F3EFE6;--mu:#8E897F;--dim:#6B675F;--ink:#12120F;
+--amber:#E9BC52;--coral:#EE8E6E;--green:#A2C27A;--blue:#86B7EA}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#000;overflow:hidden}
+#fit{width:1920px;height:1080px;transform-origin:0 0}
+.scr{width:1920px;height:1080px;background:var(--bg);color:var(--tx);font-family:Plex;display:flex;overflow:hidden;position:relative}
+
+/* hero panel */
+.hero{width:760px;flex-shrink:0;position:relative;overflow:hidden;background:var(--bg)}
+.layer{position:absolute;inset:0;background:var(--c);color:var(--ink);padding:64px 72px;display:flex;flex-direction:column;will-change:transform}
+.layer .lab{font-family:Mono;font-weight:600;font-size:20px;letter-spacing:.3em;margin-top:auto}
+.layer h1{font-family:Fraunces;font-weight:800;font-size:150px;letter-spacing:-.05em;line-height:.9;margin:22px 0 28px}
+.layer h1 span{display:block;overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em}
+.layer h1 i{display:block;font-style:normal;will-change:transform}
+.layer p{font-size:29px;line-height:1.38;max-width:580px;font-weight:500}
+.layer .big{font-family:Fraunces;font-weight:700;font-size:120px;letter-spacing:-.04em;margin-top:38px;line-height:1;display:flex;align-items:baseline}
+.layer .big small{font-family:Mono;font-weight:600;font-size:22px;letter-spacing:.24em;margin-right:18px}
+.hmark{position:absolute;left:72px;top:64px;z-index:5;font-family:Fraunces;font-weight:700;font-size:48px;letter-spacing:-.03em;line-height:1;color:var(--ink)}
+.hmark i{font-style:normal;opacity:.5}
+.dots{position:absolute;right:72px;top:80px;z-index:5;display:flex}
+.dots b{width:34px;height:4px;background:rgba(18,18,15,.22);margin-left:10px}
+.dots b u{display:block;height:100%;background:var(--ink);width:0}
+
+/* lists */
+.lists{flex:1;display:flex;min-width:0}
+.col{flex:1 1 0;padding:60px 60px 0;border-right:1px solid var(--ln);display:flex;flex-direction:column;min-width:0}
+.col:last-child{border-right:0}
+h2{font-family:Fraunces;font-weight:700;font-size:64px;letter-spacing:-.03em;color:var(--c);line-height:1;margin-bottom:20px;display:flex;justify-content:space-between;align-items:baseline}
+h2 .p{font-family:Mono;font-weight:500;font-size:34px;letter-spacing:0;color:var(--tx)}
+h2.second{margin-top:40px}
+.row{display:flex;align-items:baseline;justify-content:space-between;padding:11px 0;position:relative}
+.row:before{content:"";position:absolute;left:-26px;top:14px;bottom:14px;width:6px;background:var(--c);transform:scaleY(var(--sp,0));transform-origin:50% 50%}
+.row > div{transform:translateX(calc(var(--sp,0) * 12px))}
+.row b{font-family:Fraunces;font-weight:500;font-size:36px;letter-spacing:-.015em;line-height:1.05}
+.row small{display:block;font-size:19px;color:var(--mu);margin-top:4px;line-height:1.3}
+.row .p{font-family:Mono;font-weight:500;font-size:32px;color:var(--tx);padding-left:20px;white-space:nowrap}
+.t .row{padding:8px 0}.t .row b{font-size:33px}.t .row .p{font-size:30px}
+.new{font-family:Mono;font-weight:600;font-size:14px;letter-spacing:.24em;color:var(--ink);background:var(--c);padding:4px 8px 3px;margin-left:12px;vertical-align:7px}
+.add{margin-top:14px;padding:16px 22px;border:1px solid var(--ln);font-size:21px;color:var(--mu);line-height:1.5}
+.add b{color:var(--tx);font-weight:500}.add .p{font-family:Mono;color:var(--c)}
+.words{font-family:Fraunces;font-size:29px;line-height:1.45;color:var(--tx);letter-spacing:-.01em}
+.words em{font-style:normal;color:var(--dim);padding:0 .25em}
+.q3 .t .row{padding:15px 0}.q3 .t .row b{font-size:42px}.q3 .t .row .p{font-size:38px}.q3 .words{font-size:36px;line-height:1.5}.q3 h2.second{margin-top:46px}.q3 h2{font-size:72px;margin-bottom:24px}.q3 .add{font-size:25px;margin-top:22px}
+.q2 .col{padding-top:48px}.q2 .col.ch{flex:1.18 1 0}.q2 .t .row{padding:8px 0}.q2 .t .row b{font-size:31px}.q2 .t .row .p{font-size:29px}.q2 .ch .row{padding:12px 0}.q2 .ch .row b{font-size:30px}.q2 .ch .row .p{font-size:31px}.q2 h2.fav{font-size:44px;color:var(--tx)}.q2 .ch .add{font-size:22px}.q2 h2{font-size:58px;margin-bottom:12px}.q2 h2.second{margin-top:26px}.q2 .row small{display:none}.q2 .add{font-size:19px;padding:12px 18px}
+.row.deal small{display:block!important;font-family:Plex;font-size:24px;font-weight:500;color:var(--c);margin-top:6px;letter-spacing:0}
+.dealbox{background:var(--c);color:var(--ink);padding:22px 28px 18px;margin-top:34px}
+.dealbox h2{color:var(--ink)!important;margin:0 0 8px!important;font-size:56px!important}
+.dealbox .row{padding:10px 0!important;border-top:2px solid rgba(18,18,15,.25)}
+.dealbox .row:before{background:var(--ink);left:-18px}
+.dealbox .row b,.dealbox .row .p{color:var(--ink)}
+.dealbox .row.deal small{color:var(--ink)!important;opacity:.8}
+.q4 .t .row{padding:13px 0}.q4 .t .row b{font-size:34px}.q4 .t .row .p{font-size:30px}.q4 .row small{font-size:21px}.q4 h2{font-size:56px;margin-bottom:12px}.q4 h2.second{margin-top:30px}.q4 .add{font-size:20px;padding:12px 18px}
+.q2 .t:not(.ch) .row small{display:block;font-size:20px;color:var(--mu)}.q2 .t:not(.ch) .row{padding:11px 0}.q2 .t:not(.ch) .row b{font-size:31px}
+.q5 .col{padding-top:90px}.q5 .t .row{padding:28px 0}.q5 .t .row b{font-size:38px}.q5 .t .row .p{font-size:34px}.q5 .row small{font-size:21px}.q5 .dealbox{margin-top:0}.q5 .dealbox{padding:30px 26px 24px}.q5 .dealbox .row{padding:20px 0!important}.q5 .dealbox .row b{font-size:30px}.q5 .dealbox .row .p{font-size:31px}.q5 .dealbox .row.deal small{font-size:22px}.q5 .add{font-size:23px}
+.q6 .t .row{padding:16px 0}.q6 .t .row b{font-size:40px}.q6 .t .row .p{font-size:36px}.q6 .words{font-size:32px;margin:6px 0 8px}.q6 .dealbox .row b{font-size:32px}.q6 .dealbox .row .p{font-size:30px}
+.q5 .col{padding-top:48px}.q5 h2{font-size:56px;margin-bottom:10px}.q5 h2.second{margin-top:26px}
+.q5 .t .row{padding:8px 0}.q5 .t .row b{font-size:32px}.q5 .t .row .p{font-size:30px}
+.q5 .dealbox{margin-top:24px;padding:20px 24px 14px}.q5 .dealbox h2{font-size:46px!important}.q5 .dealbox .row{padding:9px 0!important}.q5 .dealbox .row b{font-size:29px}.q5 .dealbox .row .p{font-size:28px}.q5 .dealbox .row.deal small{font-size:19px;margin-top:2px}
+.q5 .add{font-size:21px;padding:12px 18px}.q5 .words{font-size:27px;margin:4px 0 6px}
+.layer .lab{position:absolute;right:56px;top:150px;width:290px;height:290px;margin:0;display:flex;align-items:center;justify-content:center;transform-origin:50% 50%}
+.layer .lab svg{position:absolute;inset:0;width:100%;height:100%;fill:var(--ink)}
+.layer .lab span{position:relative;font-family:Fraunces;font-weight:800;font-size:64px;letter-spacing:-.02em;line-height:.92;color:var(--c);text-align:center;transform:rotate(-8deg)}
+.layer .lab span.l{font-size:44px}.layer h1{margin-top:auto!important}
+.new{font-size:17px;letter-spacing:.1em;padding:6px 10px 5px;display:inline-block;transform:rotate(-4deg);vertical-align:6px}
+.lab.vA svg{fill:var(--tx)}.lab.vA span{color:var(--ink)}
+.lab.vB svg circle{fill:var(--ink)}.lab.vB text{font-family:Mono;font-weight:600;font-size:19px;letter-spacing:.1em;fill:var(--c)}.lab.vB span{color:var(--tx);transform:none;font-size:58px}.lab.vB span.l{font-size:36px}
+.lab.vC{width:250px;height:250px;right:70px}.lab.vC svg{fill:var(--tx)}.lab.vC span{color:var(--ink);transform:rotate(-12deg)}
+.lab.vD{width:230px;height:230px;right:80px}.lab.vD svg{fill:var(--ink)}.lab.vD span{color:var(--c);transform:rotate(-14deg)}
+
+.lab.vE{width:300px;height:300px;top:130px}.lab.vE .d{fill:var(--ink)}.lab.vE .o{fill:none;stroke:var(--c);stroke-width:1.2}.lab.vE text{font-family:Mono;font-weight:500;font-size:11.5px;letter-spacing:.18em;fill:var(--c)}
+.lab.vE span{font-family:FrI;color:var(--tx);font-style:italic;font-weight:400;font-size:62px;transform:none;letter-spacing:-.02em}.lab.vE span.l{font-size:30px}
+.lab.vF{top:0;right:auto;left:72px;width:170px;height:360px;align-items:flex-start;padding-top:170px;transform-origin:50% 0}.lab.vF svg{fill:var(--ink);will-change:clip-path}.lab.vF .st{fill:none;stroke:var(--c);stroke-width:1.6;stroke-dasharray:7 6;opacity:.7}
+.lab.vF span{font-family:FrI;color:var(--c);font-style:italic;font-weight:400;font-size:60px;line-height:1;text-align:center}.lab.vF span.l{font-size:36px}
+.lab.vG{width:360px;height:220px;top:170px;right:40px;display:block}.lab.vG span{font-family:FrI;position:absolute;left:60px;top:0;color:var(--ink);font-style:italic;font-weight:400;font-size:110px;transform:rotate(-8deg);letter-spacing:-.02em}.lab.vG span.l{font-size:64px}
+.lab.vG .ch{display:inline-block;font-style:inherit;will-change:clip-path,transform}
+.lab.vG .ul{overflow:visible;position:absolute;left:-40px;top:90px;width:300px;height:160px;fill:none;stroke:var(--ink);stroke-width:5;stroke-linecap:round;stroke-dasharray:400;}
+.lab.vH{top:0;right:0;width:420px;height:420px;overflow:hidden;display:block}.lab.vH span{position:absolute;top:96px;right:-118px;width:520px;transform:rotate(45deg);background:var(--ink);color:var(--c);font-family:Mono;font-weight:600;font-size:34px;letter-spacing:.3em;text-align:center;padding:24px 0 22px;line-height:1}
+.layer .lab.vT{position:relative;right:auto;top:auto;width:auto;height:auto;display:block;align-self:flex-start;margin:auto 0 26px 0;background:var(--ink);font-family:Mono;font-weight:600;font-size:38px;letter-spacing:.12em;line-height:1;padding:14px 20px 13px;transform-origin:0 100%}.layer .lab.vT+h1{margin-top:0!important}
+.lab.vR~p{max-width:420px}.lab.vR{top:auto;bottom:70px;right:64px;width:230px;height:230px}.lab.vR .d{fill:var(--tx)}.lab.vR .o{fill:none;stroke:var(--ink);stroke-width:1.4}
+.lab.vR span{font-family:FrI;font-style:italic;font-weight:400;font-size:64px;color:var(--ink);line-height:.95;text-align:center;transform:none}.lab.vR span.l{font-size:40px}
+.foot{margin-top:auto;padding:22px 0 38px;font-family:Mono;font-size:17px;letter-spacing:.24em;color:var(--dim)}
+</style></head><body>
+<div id="fit"><div id="out"></div></div>
+<script src="data.js"></script>
+<script>
+var M=MENU,f=fmt,B=M.breakfast,Y=M.byo,q=location.search.slice(1).replace(/[^0-9]/g,'')||'2';
+function row(i){return '<div class="row"><div><b>'+i.n+(i.hero?'<span class="new">NEW</span>':'')+'</b>'+(i.d?'<small>'+i.d+'</small>':'')+'</div><span class="p">'+f(i.p,i.plus)+'</span></div>';}
+function nod(i){return {n:i.n,p:i.p,hero:i.hero,plus:i.plus};}
+function ex(i){return '<b>'+i.n+'</b> <span class="p">'+f(i.p,i.plus)+'</span>'+(i.d?' '+i.d.toLowerCase():'');}
+function col(c,inner,cls){return '<div class="col '+(cls||'')+'" style="--c:var('+c+')">'+inner+'</div>';}
+function words(a){return '<div class="words">'+a.map(function(x){return '<span style="white-space:nowrap">'+x+'</span>'}).join('<em>/</em> ')+'</div>';}
+
+/* Featured items that rotate in the colour panel. Every price here is a sheet price. */
+function tc(w){return w.toLowerCase().replace(/(^|\s)\S/g,function(c){return c.toUpperCase()})}
+var SV=(location.search.match(/v=([A-Z]+)/)||[0,'T'])[1];
+function STK(w,c){
+ if(SV==='T')return '<div class="lab vT" style="color:var('+c+')">'+w+'</div>';var cls=w.length>6?'l':'',br=w.replace(' ','<br>');
+
+ if(SV==='E'){var r=('SUGAR & SALT \u00b7 '+w+' \u00b7 ').repeat(2);return '<div class="lab vE"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="100" class="d"/><circle cx="100" cy="100" r="93" class="o"/><circle cx="100" cy="100" r="62" class="o"/><defs><path id="rg" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0"/></defs><text><textPath href="#rg" textLength="488" lengthAdjust="spacing">'+r+'</textPath></text></svg><span class="'+cls+'">'+tc(w)+'</span></div>'}
+ if(SV==='F')return '<div class="lab vF"><svg viewBox="0 0 170 360"><polygon points="0,0 170,0 170,360 85,318 0,360"/><polyline class="st" points="12,0 12,334 85,296 158,334 158,0"/></svg><span class="'+cls+'">'+tc(w).replace(' ','<br>')+'</span></div>';
+ if(SV==='G')return '<div class="lab vG"><span class="'+cls+'">'+(w.toLowerCase()+'!').split('').map(function(c){return '<em class="ch">'+(c===' '?'&nbsp;':c)+'</em>'}).join('')+'</span><svg viewBox="0 0 300 160" class="ul"><path d="M95,34 C175,46 285,42 365,26"/><path d="M150,60 C140,110 100,140 40,150"/><path d="M40,150 L70,128 M40,150 L72,166"/></svg></div>';
+ if(SV==='H')return '<div class="lab vH"><span>'+w+'</span></div>';
+ if(SV==='R')return '<div class="lab vR"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="100" class="d"/><circle cx="100" cy="100" r="89" class="o"/></svg><span class="'+cls+'">'+tc(w).replace(' ','<br>')+'</span></div>';
+ if(SV==='A')return '<div class="lab vA"><svg viewBox="0 0 200 200"><polygon points="200.0,100.0 199.7,101.7 198.7,103.4 197.2,105.1 195.3,106.7 193.0,108.1 190.7,109.5 188.3,110.8 186.2,112.1 184.5,113.4 183.2,114.7 182.5,116.0 182.3,117.5 182.8,119.1 183.7,120.9 185.0,122.8 186.6,124.8 188.2,127.0 189.8,129.2 191.2,131.4 192.2,133.6 192.7,135.6 192.6,137.4 192.0,139.0 190.7,140.4 188.9,141.5 186.7,142.3 184.2,142.9 181.5,143.3 178.8,143.7 176.2,144.0 173.9,144.4 172.0,145.0 170.6,145.8 169.7,147.0 169.2,148.5 169.2,150.3 169.5,152.4 170.1,154.8 170.8,157.4 171.5,160.0 172.1,162.7 172.3,165.1 172.2,167.4 171.7,169.3 170.7,170.7 169.3,171.7 167.4,172.2 165.1,172.3 162.7,172.1 160.0,171.5 157.4,170.8 154.8,170.1 152.4,169.5 150.3,169.2 148.5,169.2 147.0,169.7 145.8,170.6 145.0,172.0 144.4,173.9 144.0,176.2 143.7,178.8 143.3,181.5 142.9,184.2 142.3,186.7 141.5,188.9 140.4,190.7 139.0,192.0 137.4,192.6 135.6,192.7 133.6,192.2 131.4,191.2 129.2,189.8 127.0,188.2 124.8,186.6 122.8,185.0 120.9,183.7 119.1,182.8 117.5,182.3 116.0,182.5 114.7,183.2 113.4,184.5 112.1,186.2 110.8,188.3 109.5,190.7 108.1,193.0 106.7,195.3 105.1,197.2 103.4,198.7 101.7,199.7 100.0,200.0 98.3,199.7 96.6,198.7 94.9,197.2 93.3,195.3 91.9,193.0 90.5,190.7 89.2,188.3 87.9,186.2 86.6,184.5 85.3,183.2 84.0,182.5 82.5,182.3 80.9,182.8 79.1,183.7 77.2,185.0 75.2,186.6 73.0,188.2 70.8,189.8 68.6,191.2 66.4,192.2 64.4,192.7 62.6,192.6 61.0,192.0 59.6,190.7 58.5,188.9 57.7,186.7 57.1,184.2 56.7,181.5 56.3,178.8 56.0,176.2 55.6,173.9 55.0,172.0 54.2,170.6 53.0,169.7 51.5,169.2 49.7,169.2 47.6,169.5 45.2,170.1 42.6,170.8 40.0,171.5 37.3,172.1 34.9,172.3 32.6,172.2 30.7,171.7 29.3,170.7 28.3,169.3 27.8,167.4 27.7,165.1 27.9,162.7 28.5,160.0 29.2,157.4 29.9,154.8 30.5,152.4 30.8,150.3 30.8,148.5 30.3,147.0 29.4,145.8 28.0,145.0 26.1,144.4 23.8,144.0 21.2,143.7 18.5,143.3 15.8,142.9 13.3,142.3 11.1,141.5 9.3,140.4 8.0,139.0 7.4,137.4 7.3,135.6 7.8,133.6 8.8,131.4 10.2,129.2 11.8,127.0 13.4,124.8 15.0,122.8 16.3,120.9 17.2,119.1 17.7,117.5 17.5,116.0 16.8,114.7 15.5,113.4 13.8,112.1 11.7,110.8 9.3,109.5 7.0,108.1 4.7,106.7 2.8,105.1 1.3,103.4 0.3,101.7 0.0,100.0 0.3,98.3 1.3,96.6 2.8,94.9 4.7,93.3 7.0,91.9 9.3,90.5 11.7,89.2 13.8,87.9 15.5,86.6 16.8,85.3 17.5,84.0 17.7,82.5 17.2,80.9 16.3,79.1 15.0,77.2 13.4,75.2 11.8,73.0 10.2,70.8 8.8,68.6 7.8,66.4 7.3,64.4 7.4,62.6 8.0,61.0 9.3,59.6 11.1,58.5 13.3,57.7 15.8,57.1 18.5,56.7 21.2,56.3 23.8,56.0 26.1,55.6 28.0,55.0 29.4,54.2 30.3,53.0 30.8,51.5 30.8,49.7 30.5,47.6 29.9,45.2 29.2,42.6 28.5,40.0 27.9,37.3 27.7,34.9 27.8,32.6 28.3,30.7 29.3,29.3 30.7,28.3 32.6,27.8 34.9,27.7 37.3,27.9 40.0,28.5 42.6,29.2 45.2,29.9 47.6,30.5 49.7,30.8 51.5,30.8 53.0,30.3 54.2,29.4 55.0,28.0 55.6,26.1 56.0,23.8 56.3,21.2 56.7,18.5 57.1,15.8 57.7,13.3 58.5,11.1 59.6,9.3 61.0,8.0 62.6,7.4 64.4,7.3 66.4,7.8 68.6,8.8 70.8,10.2 73.0,11.8 75.2,13.4 77.2,15.0 79.1,16.3 80.9,17.2 82.5,17.7 84.0,17.5 85.3,16.8 86.6,15.5 87.9,13.8 89.2,11.7 90.5,9.3 91.9,7.0 93.3,4.7 94.9,2.8 96.6,1.3 98.3,0.3 100.0,0.0 101.7,0.3 103.4,1.3 105.1,2.8 106.7,4.7 108.1,7.0 109.5,9.3 110.8,11.7 112.1,13.8 113.4,15.5 114.7,16.8 116.0,17.5 117.5,17.7 119.1,17.2 120.9,16.3 122.8,15.0 124.8,13.4 127.0,11.8 129.2,10.2 131.4,8.8 133.6,7.8 135.6,7.3 137.4,7.4 139.0,8.0 140.4,9.3 141.5,11.1 142.3,13.3 142.9,15.8 143.3,18.5 143.7,21.2 144.0,23.8 144.4,26.1 145.0,28.0 145.8,29.4 147.0,30.3 148.5,30.8 150.3,30.8 152.4,30.5 154.8,29.9 157.4,29.2 160.0,28.5 162.7,27.9 165.1,27.7 167.4,27.8 169.3,28.3 170.7,29.3 171.7,30.7 172.2,32.6 172.3,34.9 172.1,37.3 171.5,40.0 170.8,42.6 170.1,45.2 169.5,47.6 169.2,49.7 169.2,51.5 169.7,53.0 170.6,54.2 172.0,55.0 173.9,55.6 176.2,56.0 178.8,56.3 181.5,56.7 184.2,57.1 186.7,57.7 188.9,58.5 190.7,59.6 192.0,61.0 192.6,62.6 192.7,64.4 192.2,66.4 191.2,68.6 189.8,70.8 188.2,73.0 186.6,75.2 185.0,77.2 183.7,79.1 182.8,80.9 182.3,82.5 182.5,84.0 183.2,85.3 184.5,86.6 186.2,87.9 188.3,89.2 190.7,90.5 193.0,91.9 195.3,93.3 197.2,94.9 198.7,96.6 199.7,98.3"/></svg><span class="'+cls+'">'+br+'</span></div>';
+ if(SV==='B'){var r=(w+' \u2022 ').repeat(w.length>6?2:4);return '<div class="lab vB"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="100"/><defs><path id="rg" d="M100,100 m-76,0 a76,76 0 1,1 152,0 a76,76 0 1,1 -152,0"/></defs><text><textPath href="#rg" textLength="470" lengthAdjust="spacing">'+r+'</textPath></text></svg><span class="'+cls+'">'+(w.split(' ')[0])+'</span></div>'}
+ if(SV==='C')return '<div class="lab vC"><svg viewBox="0 0 200 200"><polygon points="100.0,0.0 116.0,40.1 150.0,13.4 143.8,56.2 186.6,50.0 159.9,84.0 200.0,100.0 159.9,116.0 186.6,150.0 143.8,143.8 150.0,186.6 116.0,159.9 100.0,200.0 84.0,159.9 50.0,186.6 56.2,143.8 13.4,150.0 40.1,116.0 0.0,100.0 40.1,84.0 13.4,50.0 56.2,56.2 50.0,13.4 84.0,40.1"/></svg><span class="'+cls+'">'+br+'</span></div>';
+ if(SV==='D')return '<div class="lab vD"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="100"/></svg><span class="'+cls+'">'+br+'</span></div>';
+ return '<div class="lab"><svg viewBox="0 0 200 200"><polygon points="100.0,0.0 114.6,17.3 134.2,6.0 142.0,27.3 164.3,23.4 164.3,46.0 186.6,50.0 178.9,71.3 198.5,82.6 184.0,100.0 198.5,117.4 178.9,128.7 186.6,150.0 164.3,154.0 164.3,176.6 142.0,172.7 134.2,194.0 114.6,182.7 100.0,200.0 85.4,182.7 65.8,194.0 58.0,172.7 35.7,176.6 35.7,154.0 13.4,150.0 21.1,128.7 1.5,117.4 16.0,100.0 1.5,82.6 21.1,71.3 13.4,50.0 35.7,46.0 35.7,23.4 58.0,27.3 65.8,6.0 85.4,17.3"/></svg><span class="'+cls+'">'+br+'</span></div>';}
+var PROMOS={
+ '1':[{c:'--coral',lab:'DEAL',t:['Roll &','a Brew'],d:'Bacon or egg roll + a cup of tea',p:350},
+      {c:'--amber',lab:'BIG ONE',t:['The Full','Dundee'],d:'Three bacon, two sausages, black pudding, polony, two eggs, two hash browns, tattie scone, beans, mushrooms, tomato and a roll',p:1195},
+      {c:'--coral',lab:'DEAL',t:['Roll &','a Coffee'],d:'Bacon or egg roll + a latte',p:425},
+      {c:'--amber',lab:'NEW',t:['The','Big Scot'],d:'Lorne sausage, black pudding, egg and a tattie scone',p:445}],
+ '2':[{c:'--green',lab:'DEAL',t:['Chips','& a can'],d:'Regular chips + any can',p:395},
+      {c:'--green',lab:'NEW',t:['Salty','Chips'],d:'Peri peri chicken, cheese, jalapeños, chipotle',p:595},
+      {c:'--green',lab:'FAVOURITE',t:['Cheese &','curry chips'],d:'Chips, cheese & curry sauce',p:545}],
+ '5':[{c:'--coral',lab:'MEAL DEAL',t:['Burger','meal'],d:'Single burger + chips + any can',p:645},
+      {c:'--coral',lab:'NEW',t:['Hash Brown','Burger'],d:'Beef patty, crispy hash brown and cheese',p:525},
+      {c:'--amber',lab:'DOUBLE',t:['Double','Burger'],d:'Two 4oz beef patties. Make it a meal +2.50',p:545},
+      {c:'--blue',lab:'HOT',t:['Latte'],d:'Or a cappuccino, flat white, americano or mocha. All 2.45',p:245}],
+ '3':[{c:'--coral',lab:'YOUR WAY',t:['Your roll,','your way'],d:'Pick a base, one filling, salad and sauce',p:395,from:true},
+      {c:'--amber',lab:'TOASTED',t:['Peri Peri','Panini'],d:'Peri peri chicken and melted cheese, toasted',p:495},
+      {c:'--green',lab:'YOUR WAY',t:['Make it','a wrap'],d:'Any filling, salad and sauce in a wrap',p:495}],
+ '4':[{c:'--coral',lab:'HOT',t:['Pick','a pie'],d:'Doner & chilli, mac ’n’ cheese, chicken curry, steak, mince and more',p:295},
+      {c:'--amber',lab:'FAVOURITE',t:['Tuna','& cheese'],d:'Baked potato with tuna mayo and melted cheese. Or cheese & beans 4.95',p:645},
+      {c:'--green',lab:'FRESH',t:['Salad','Box'],d:'Any filling with a full salad and your sauce',p:495}],
+ '6':[{c:'--blue',lab:'HOT',t:['Latte'],d:'Or a cappuccino, flat white, americano or mocha. All 2.45',p:245},
+      {c:'--amber',lab:'HOT',t:['Hot','chocolate'],d:'Or a cup of tea 1.45',p:245}]
+};
+
+function drow(i){return row(i).replace('class="row"','class="row deal"')}
+var DEALS1=[{n:'Roll & a Brew',d:'Bacon or egg roll + a tea',p:350},{n:'Roll & a Coffee',d:'Bacon or egg roll + a latte',p:425}];
+var SPUD=[{n:'Cheese & Beans',p:495},{n:'Tuna Mayo',p:545},{n:'Coronation Chicken',p:545},{n:'Chicken Tikka',p:545},{n:'Chicken & Bacon Mayo',p:545},{n:'Tuna Mayo & Cheese',p:645}];
+var LOADED=[{n:'Salty Chips',hero:1,d:'Peri peri chicken, cheese, jalapeños, chipotle',p:595},{n:'Macaroni & Chips',d:'Macaroni cheese on chips',p:695},{n:'Chicken Curry & Chips',d:'Chicken curry on chips',p:695},{n:'Mince, Gravy & Chips',d:'Mince and gravy on chips',p:745},{n:'Steak, Gravy & Chips',d:'Steak and gravy on chips',p:745}];
+var MEALS=[{n:'Single Burger',d:'+ chips + any can',p:645},{n:'Double Burger',d:'+ chips + any can',p:795},{n:'Bacon Cheeseburger',d:'+ chips + any can',p:795},{n:'Hash Brown Burger',d:'+ chips + any can',p:775}];
+var HOT=[{n:'Espresso',p:245},{n:'Americano',p:245},{n:'Cappuccino',p:245},{n:'Latte',p:245},{n:'Flat White',p:245},{n:'Mocha',p:245},{n:'Hot Chocolate',p:245},{n:'Tea',p:145}];
+var CANS=['Coke','Diet Coke','Fanta','Irn Bru','Diet Irn Bru','Irn Bru Xtra','Pepsi Max','Dr Pepper','Sprite'];
+var FAV=[{n:'Chips & Cheese',p:445},{n:'Chips & Curry Sauce',p:445},{n:'Chips & Gravy',p:445},{n:'Chips, Cheese & Curry Sauce',p:545}];
+var COMBO=[{n:'Chips & Cheese',p:445},{n:'Chips & Curry Sauce',p:445},{n:'Chips & Beans',p:445},{n:'Chips & Gravy',p:445},{n:'Chips & Coleslaw',p:445},{n:'Chips, Cheese & Curry Sauce',p:545},{n:'Chips, Cheese & Beans',p:545},{n:'Chips, Cheese & Gravy',p:545}];
+var L={
+'1':col('--amber','<h2>Rolls</h2>'+B.rolls.map(nod).map(row).join('')+'<div class="add">'+B.extras.map(ex).join('<br>')+'</div>','t')+
+    col('--amber','<h2>Boxes</h2>'+[{n:'The Full Dundee',d:'The works, see left',p:1195},B.boxes[1],B.boxes[2]].map(row).join('')+
+     '<div class="dealbox"><h2>Deals</h2>'+DEALS1.map(drow).join('')+'</div>','t'),
+'2':col('--green','<h2>Chips</h2>'+M.chips.map(row).join('')+'<h2 class="second fav">Favourites</h2>'+FAV.map(row).join('')+'<div class="add"><b>Add any topping</b> <span class="p">+1.00</span> each<br>'+M.toppings.names+'<br><b>Dip pot</b> <span class="p">0.75</span></div>','t ch')+
+    col('--green','<h2>Loaded</h2>'+LOADED.map(row).join('')+
+    '<div class="dealbox"><h2>Deal</h2>'+drow({n:'Student Deal',d:'Regular chips + any can',p:395})+'</div>','t'),
+'5':col('--coral','<h2>Burgers</h2>'+M.burgers.map(nod).map(row).join('')+'<div class="add"><b>Cheeseburger</b> <span class="p">+1.00</span> &nbsp; <b>Dip pot</b> <span class="p">0.75</span></div>'+
+    '<div class="dealbox"><h2>Burger meals</h2>'+MEALS.map(drow).join('')+'</div>','t')+
+    col('--blue','<h2>Hot drinks</h2>'+HOT.map(row).join('')+'<h2 class="second">Cold drinks</h2>'+row({n:'Cans',p:145})+words(CANS)+row({n:'Bottle of water',p:145}),'t'),
+'3':col('--coral','<h2>Base</h2>'+Y.bases.map(row).join('')+'<div class="add">'+Y.extras.map(ex).join('<br>')+'</div><h2 class="second" style="color:var(--tx)">Salad</h2>'+words(Y.salad),'t')+
+    col('--coral','<h2>Filling</h2>'+words(Y.fillings)+'<h2 class="second" style="color:var(--tx)">Sauce</h2>'+words(Y.sauces)),
+'4':col('--coral','<h2>Pies <span class="p">'+f(M.pies.p)+'</span></h2>'+M.pies.names.map(function(n){return '<div class="row"><div><b>'+n+'</b></div></div>'}).join('')+
+    '<h2 class="second" style="color:var(--green)">Salad box</h2>'+row({n:'Salad Box',d:'Any filling, full salad, your sauce',p:495}),'t')+
+    col('--amber','<h2>Baked potatoes</h2>'+SPUD.map(row).join('')+'<div class="add"><b>Or any filling</b> <span class="p">5.45</span><br><b>Extra cheese</b> <span class="p">+1.00</span></div>','t')
+,
+'6':col('--blue','<h2>Hot drinks</h2>'+HOT.map(row).join(''),'t')+
+    col('--blue','<h2>Cold drinks</h2>'+row({n:'Cans',p:145})+words(CANS)+row({n:'Bottle of water',p:145})+'','t')
+};
+var P=PROMOS[q];
+document.getElementById('out').innerHTML='<div class="scr q'+q+'"><div class="hero"><div class="dots">'+P.map(function(){return '<b><u></u></b>'}).join('')+'</div>'+
+ P.map(function(p){return '<div class="layer" style="--c:var('+p.c+')">'+STK(p.lab,p.c)+'<h1>'+p.t.map(function(l){return '<span><i>'+l+'</i></span>'}).join('')+'</h1><p>'+p.d+'</p><div class="big">'+(p.from?'<small>FROM</small>':'')+f(p.p,p.plus)+'</div></div>'}).join('')+
+ '</div><div class="lists">'+L[q]+'</div></div>';
+</script>
+<script>
+/* Motion. A pure function of time, so it plays live and renders to video the same.
+   Loop = one slot per featured item (10 s each). The colour panel slides up with the next item;
+   one price at a time gets a colour bar, walking down the lists. */
+(function(){
+ var SLOT=10, layers=[].slice.call(document.querySelectorAll('.layer')), n=layers.length, LOOP=SLOT*n;
+ window.LOOP=LOOP;
+ var spot=[].slice.call(document.querySelectorAll('.row'));
+ var dots=[].slice.call(document.querySelectorAll('.dots u'));
+ function cl(x){return x<0?0:x>1?1:x}
+ function out3(x){x=cl(x);return 1-Math.pow(1-x,3)}
+ function io(x){x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2}
+ function textAt(L,v,vis){                       // v = seconds since this layer started entering
+   var lab=L.querySelector('.lab'),ii=L.querySelectorAll('h1 i'),p=L.querySelector('p'),b=L.querySelector('.big');
+   var a=function(d,dur){return out3((v-d)/(dur||.8))};
+   var la=a(.55,.6);lab.style.opacity=la.toFixed(3);lab.style.transform='scale('+(0.4+0.6*la).toFixed(3)+')';var sv=lab.firstChild;if(SV==='T'){var r=a(.5,.5),e=1-Math.pow(1-r,3);lab.style.opacity=Math.min(1,r*1.6).toFixed(3);lab.style.transform='translateY('+(18*(1-e)).toFixed(1)+'px) rotate('+(-4-8*(1-e)).toFixed(2)+'deg)'}else if(SV==='R'){var r=a(1.3,.75);lab.style.opacity=r.toFixed(3);lab.style.transform='rotate('+(-8-6*(1-r)).toFixed(2)+'deg) scale('+(1.16-0.16*r).toFixed(3)+')';sv.style.transform=''}else if(SV==='F'){lab.style.opacity=1;var un=a(.45,1.1);un=un;sv.style.clipPath='inset(0 0 '+((1-un)*100).toFixed(2)+'% 0)';
+  var tx=a(1.05,.8),spn=lab.querySelector('span');spn.style.opacity=tx.toFixed(3);spn.style.transform='translateY('+((1-tx)*-14).toFixed(1)+'px)';
+  var idle=a(1.6,1.5);lab.style.transform='rotate('+(Math.sin((v-1.6)*0.9)*1.1*idle).toFixed(3)+'deg)'}else if(SV==='G'){lab.style.opacity=1;var chs=lab.querySelectorAll('.ch'),t0=.5,st=.09;
+  [].forEach.call(chs,function(c,i){var p=a(t0+i*st,.28);c.style.clipPath='inset(-20% '+((1-p)*100).toFixed(1)+'% -20% -10%)';c.style.transform='translateY('+((1-p)*10).toFixed(1)+'px) rotate('+((1-p)*-6).toFixed(1)+'deg)'});
+  var done=t0+chs.length*st+.1,pa=lab.querySelectorAll('path');
+  pa.forEach?0:0;[].forEach.call(pa,function(x,i){var p=a(done+(i===0?0:.35+(i-1)*.3),i===0?.45:.5);x.style.strokeDashoffset=(400*(1-p)).toFixed(1)});
+  var idle=a(done+1.2,1);lab.style.transform='rotate('+(Math.sin(v*1.1)*1.6*idle).toFixed(2)+'deg)';
+  var nud=Math.max(0,Math.sin((v-done-1.2)*2.6))*idle*10;lab.querySelector('.ul').style.transform='translate('+(-nud).toFixed(1)+'px,'+(nud).toFixed(1)+'px)';
+  lab.querySelector('.ul path').style.transform='translate('+nud.toFixed(1)+'px,'+(-nud).toFixed(1)+'px)'}else if(SV==='H'){lab.style.transform='';sv.style.transform='translate('+((1-la)*300).toFixed(1)+'px,'+(-(1-la)*300).toFixed(1)+'px) rotate(45deg)'}else if(SV==='E'){sv.style.transform='rotate('+(v*8).toFixed(2)+'deg)';lab.lastChild.style.transform=''}else if(SV==='C'||SV==='D'){sv.style.transform='';lab.style.transform='scale('+(0.4+0.6*la).toFixed(3)+') rotate('+(Math.sin(v*1.6)*4).toFixed(2)+'deg)'}else sv.style.transform='rotate('+(v*(SV==='B'?20:14)).toFixed(2)+'deg)';
+   [].forEach.call(ii,function(s,i){s.style.transform='translateY('+((1-a(.6+i*.13,.95))*110).toFixed(1)+'%)'});
+   var d=a(1.05);p.style.opacity=d.toFixed(3);p.style.transform='translateY('+((1-d)*18).toFixed(1)+'px)';
+   var e=a(1.25,.9);b.style.opacity=e.toFixed(3);b.style.transform='translateX('+((1-e)*-40).toFixed(1)+'px)';
+ }
+ window.setT=function(t){
+   t=((t%LOOP)+LOOP)%LOOP;
+   var k=Math.floor(t/SLOT), v=t-k*SLOT, prev=(k+n-1)%n;
+   layers.forEach(function(L,i){
+     if(i===k){L.style.zIndex=2;L.style.visibility='visible';var w=io(v/.85);L.style.transform='translateY('+((1-w)*100).toFixed(2)+'%)';textAt(L,v)}
+     else if(i===prev){L.style.zIndex=1;L.style.visibility='visible';L.style.transform='translateY('+(-io(v/.85)*18).toFixed(2)+'%)';textAt(L,99)}
+     else{L.style.visibility='hidden'}
+   });
+   dots.forEach(function(d,i){d.style.width=(i<k?100:i>k?0:cl(v/SLOT)*100).toFixed(1)+'%'});
+   // spotlight: one row at a time, 2.5 s each, 4 per slot
+   var st=2.5, s=Math.floor(t/st), u=t-s*st, idx=Math.floor((s%(LOOP/st))*spot.length/(LOOP/st)), w=out3((u-.15)/.45)*(1-io((u-1.6)/.6));
+   spot.forEach(function(r,i){r.style.setProperty('--sp',i===idx?w.toFixed(3):'0')});
+ };
+ function fit(){var z=Math.min(innerWidth/1920,innerHeight/1080);document.getElementById('fit').style.transform='scale('+z+')'}
+ if(location.hash!=='#frames'){fit();addEventListener('resize',fit);var t0=performance.now();(function tick(now){setT((now-t0)/1000);requestAnimationFrame(tick)})(t0)}
+ else setT(0);
+})();
+</script></body></html>
