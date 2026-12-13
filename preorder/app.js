@@ -30,6 +30,9 @@ const L = i => (i.left == null ? 99 : i.left);
 // The QR code on the shop counter opens this page with ?here: "order now", no collection time, we call the number.
 const HERE = (() => { const q = new URLSearchParams(location.search); if (q.has('here')) { try { sessionStorage.setItem('ss-here', '1'); } catch (e) { /* private */ } return true; }
   try { return !q.has('paid') && sessionStorage.getItem('ss-here') === '1'; } catch (e) { return false; } })();
+// ?dojo: pay on Dojo's page instead of SumUp (for trying Dojo while SumUp is still the default; the function's PAY_WITH secret switches everyone).
+const DOJO = (() => { const q = new URLSearchParams(location.search); if (q.has('dojo')) { try { sessionStorage.setItem('ss-dojo', '1'); } catch (e) { /* private */ } return true; }
+  try { return sessionStorage.getItem('ss-dojo') === '1'; } catch (e) { return false; } })();
 const shut = () => !M || M.paused || (HERE && !M.now_ok);
 const shutText = () => HERE && M && !M.paused && !M.now_ok ? 'Phone orders are off right now. Please order at the counter.' : ((M && M.pause_text) || 'Not taking orders right now.');
 
@@ -219,7 +222,7 @@ function renderDone() {
   $('cancel').style.display = o.cancellable ? '' : 'none';
   $('cancel').textContent = S.cancelArm ? 'Tap again to cancel and refund' : 'Cancel order';
   $('cancel').classList.toggle('arm', S.cancelArm);
-  const title = paid ? (o.here ? 'Paid · we\'ll call your number' : 'Paid · see you at lunch') : got ? 'Collected · enjoy' : o.status === 'cancelled' ? (o.refunded ? 'Cancelled · refunded to your card' : 'Cancelled') : pend ? 'Waiting for SumUp' : 'Not paid';
+  const title = paid ? (o.here ? 'Paid · we\'ll call your number' : 'Paid · see you at lunch') : got ? 'Collected · enjoy' : o.status === 'cancelled' ? (o.refunded ? 'Cancelled · refunded to your card' : 'Cancelled') : pend ? 'Waiting for the payment' : 'Not paid';
   if (pend) { $('dtop').innerHTML = WAIT('Confirming with your bank', gbp(o.total)); }
   else if (paid || got) $('dtop').innerHTML = `<div class="paid"><svg class="ok" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><path d="M15 24.5l6.2 6.2L33.5 18"/></svg><span class="cap" style="color:var(--pist)">${esc(title)}</span><h2>Order P${o.num}</h2><p>${esc(o.name)} · ${o.here ? 'in the shop' : dayLabel(o.day)}</p></div>`;
   else $('dtop').innerHTML = `<div class="box"><div class="lab"><b>${esc(title)}</b></div><div class="note" style="color:var(--mu)">${o.status === 'cancelled' ? 'Your items and collection time are free again.' : 'No money was taken. You can try again.'}</div></div>`;
@@ -273,10 +276,10 @@ async function pay() {
   const order = { first_name: $('fn').value.trim(), initial: $('ini').value.trim(), mode: HERE ? 'now' : 'lunch', pin: HERE ? '' : $('pin').value, allergies: S.alg,
     lines: Object.keys(S.q).map(k => ({ id: bid(k), qty: S.q[k], extras: ext(k), sauce: sau(k) || null })) };
   try {
-    const r = await call({ action: 'place', order });
+    const r = await call({ action: 'place', order, ...(DOJO ? { via: 'dojo' } : {}) });
     remember(r.token, M.day);
     localStorage.setItem('ss-who', JSON.stringify({ fn: order.first_name, ini: order.initial }));
-    if (!r.checkout_id && r.url) { location.href = r.url; return; }   // older payment function: SumUp's own page
+    if (!r.checkout_id && r.url) { location.href = r.url; return; }   // Dojo's own page (or an older SumUp function); it comes back with ?paid=
     S.paying = { token: r.token, checkout: r.checkout_id, url: r.url, total: r.total };
     S.busy = false;
     show('pay');
@@ -405,8 +408,11 @@ async function start() {
   try { const b = JSON.parse(localStorage.getItem('ss-basket') || 'null'); if (b && b.day === M.day) Object.keys(b.q || {}).forEach(k => { if (ALL[bid(k)]) S.q[k] = b.q[k]; }); } catch (e) { /* none */ }
   document.body.classList.add('ready');
   renderBand(); renderSlots2();
-  const h = location.hash.slice(1), back = new URLSearchParams(location.search).get('paid');
-  if (back) { history.replaceState(null, '', location.pathname); openOrder(back, true); }   // back from SumUp's page
+  const h = location.hash.slice(1), back = new URLSearchParams(location.search).get('paid'), unpaid = new URLSearchParams(location.search).get('unpaid');
+  if (unpaid) {   // pressed Back / cancel on Dojo's page: let the held order go and carry on with the same basket
+    history.replaceState(null, '', location.pathname);
+    show('details'); try { await call({ action: 'cancel', token: unpaid }); } catch (e) { /* frees itself */ } refresh(true);
+  } else if (back) { history.replaceState(null, '', location.pathname); openOrder(back, true); }   // back from SumUp's page
   else if (h.startsWith('paid=')) openOrder(h.slice(5), true);
   else if (h.startsWith('order=')) openOrder(h.slice(6), false);
   else show(['home', 'menu', 'details'].includes(h) ? h : HERE ? 'menu' : 'home');
