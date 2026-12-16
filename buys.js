@@ -7,7 +7,7 @@
   var SB = { url: 'https://pubrkjkhjfvtoxmvoclu.supabase.co', key: 'sb_publishable_FngnHUpUDsnC29QFyawY-g_VPfZFenx' };
   var SHOPS = ['Kohenoor', 'Bestway Dundee', 'ASDA', 'Rough & Fraser', 'Farmfoods', 'Other'];
   var $ = function (id) { return document.getElementById(id); };
-  var st = { day: today(), rows: [], week: [], stock: [], pick: null, packs: 1, shop: '', open: null, busy: false, err: '' };
+  var st = { day: today(), rows: [], week: [], sheet: [], stock: [], pick: null, packs: 1, shop: '', open: null, busy: false, err: '' };
 
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
   function key() { return store('ssmKey'); }
@@ -45,7 +45,19 @@
     }, function (e) { st.err = /menu key/i.test(e.message) ? '' : 'No signal. Buys you add will wait on this phone.'; if (/menu key/i.test(e.message)) { store('ssmKey', null); showKey(); } })
       .then(function () { st.busy = false; paint(); });
     if (!st.stock.length) loadStock();
+    loadSheet();
   }
+  /* purchases logged in the sheet's Purchases tab (receipts, messages): read with the Sales page's report key from the
+     costs copy. Sheet rows carry 4 fields, phone buys merged in carry 3, so only the sheet's are kept here. */
+  function loadSheet() {
+    var rk = store('ssrKey'); if (!rk) return;
+    call('profit_costs_get', { p_till: 'sugar-salt', p_key: rk }).then(function (r) {
+      var b = r && r.data && r.data.buys || [];
+      st.sheet = b.filter(function (x) { return x.length >= 4; }).map(function (x) { return { sheet: true, day: x[0], paid_p: x[1], item: x[2], supplier: x[3] || '' }; });
+      store('ssBuySheet', JSON.stringify(st.sheet)); paint();
+    }).catch(function () { });
+  }
+
   function loadStock() {
     try { st.stock = JSON.parse(store('ssBuyStock') || '[]'); } catch (e) { }
     call('stock_get', { p_key: key() }).then(function (counts) {
@@ -58,18 +70,21 @@
 
   function paint() {
     var t = today();
+    if (!st.sheet.length) { try { st.sheet = JSON.parse(store('ssBuySheet') || '[]'); } catch (e) { } }
+    var wk0 = monday(st.day), sh = st.sheet.filter(function (r) { return r.day === st.day; });
     $('label').textContent = st.day === t ? 'Today' : st.day === shift(t, -1) ? 'Yesterday' : new Date(st.day + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
     $('next').disabled = st.day >= t;
     $('refresh').classList.toggle('spin', st.busy);
     $('refresh').classList.toggle('off', !!st.err);
     var q = queue().filter(function (b) { return b.day === st.day; });
     $('upd').textContent = st.busy ? 'Loading' : q.length ? q.length + ' waiting' : st.got ? 'Saved' : '';
-    var all = st.rows.concat(q.map(function (b) { return { wait: true, item: b.item, supplier: b.supplier, packs: b.packs, paid_p: b.paid_p, note: b.note, stock_item: b.stock_item }; }));
+    var all = sh.concat(st.rows).concat(q.map(function (b) { return { wait: true, item: b.item, supplier: b.supplier, packs: b.packs, paid_p: b.paid_p, note: b.note, stock_item: b.stock_item }; }));
     $('total').textContent = money(all.reduce(function (a, r) { return a + r.paid_p; }, 0));
-    var wk = st.week.reduce(function (a, r) { return a + r.paid_p; }, 0) + queue().filter(function (b) { return b.day >= monday(st.day) && b.day <= st.day && b.day !== st.day; }).reduce(function (a, b) { return a + b.paid_p; }, 0) + q.reduce(function (a, b) { return a + b.paid_p; }, 0);
+    var wk = st.week.reduce(function (a, r) { return a + r.paid_p; }, 0) + queue().filter(function (b) { return b.day >= monday(st.day) && b.day <= st.day && b.day !== st.day; }).reduce(function (a, b) { return a + b.paid_p; }, 0) + q.reduce(function (a, b) { return a + b.paid_p; }, 0)
+      + st.sheet.filter(function (r) { return r.day >= wk0 && r.day <= st.day; }).reduce(function (a, r) { return a + r.paid_p; }, 0);
     $('week').textContent = 'This week ' + money(wk);
     $('list').innerHTML = (st.err ? '<p class="none err">' + esc(st.err) + '</p>' : '') + (all.length ? all.map(function (r) {
-      var bits = [r.supplier, r.stock_item && r.packs ? r.packs + (Number(r.packs) === 1 ? ' pack' : ' packs') : '', r.note, r.wait ? 'waiting for signal' : ''].filter(Boolean).join(' · ');
+      var bits = [r.supplier, r.stock_item && r.packs ? r.packs + (Number(r.packs) === 1 ? ' pack' : ' packs') : '', r.note, r.wait ? 'waiting for signal' : '', r.sheet ? 'in your sheet' : ''].filter(Boolean).join(' · ');
       var open = r.id && st.open === r.id;
       return '<div class="brow' + (open ? ' open' : '') + (r.wait ? ' wait' : '') + '"' + (r.id ? ' data-row="' + esc(r.id) + '" role="button" tabindex="0"' : '') + '><b>' + esc(r.item) + '</b><span class="r">' + money(r.paid_p) + '</span><small>' + esc(bits) + '</small>'
         + (open ? '<button class="del" data-del="' + esc(r.id) + '">Remove this buy</button>' : '') + '</div>';
