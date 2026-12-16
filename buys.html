@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0F0F0E">
+<title>Sugar &amp; Salt buys</title>
+<link rel="stylesheet" href="report.css">
+<link rel="stylesheet" href="menu.css">
+<link rel="stylesheet" href="buys.css">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="robots" content="noindex">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><b>S<em>&amp;</em>S</b><nav class="pg"><a href="index.html">Sales</a><a href="menu.html">Menu</a><a href="stock.html">Stock</a><a href="buys.html" class="on" aria-current="page">Buys</a></nav></div>
+  <button id="refresh" aria-label="Refresh"><i class="sq"></i><span id="upd"></span></button>
+</header>
+<div class="when"><button id="prev" aria-label="Day before">‹</button><h1 id="label">Today</h1><button id="next" aria-label="Day after">›</button></div>
+<section class="bhero"><div class="cap2">Bought</div><div class="big" id="total">£0.00</div><div class="wk" id="week"></div></section>
+<main id="list"></main>
+<section class="badd" id="add">
+  <h2>Add a buy</h2>
+  <label class="lab" for="item">What</label>
+  <input id="item" autocomplete="off" autocapitalize="sentences" placeholder="Search your stock list or type anything">
+  <div id="hits"></div>
+  <div class="lab">Where</div>
+  <div class="shops" id="shops"></div>
+  <input id="shop" autocomplete="off" placeholder="Shop" hidden>
+  <div class="two">
+    <div id="packbox" hidden><div class="lab">Packs</div><div class="step"><button data-step="-1" aria-label="One less">−</button><b id="packs">1</b><button data-step="1" aria-label="One more">+</button></div><small id="packof"></small></div>
+    <div><label class="lab" for="paid">Paid</label><div class="money"><span>£</span><input id="paid" inputmode="decimal" autocomplete="off" placeholder="0.00"></div><small id="rough"></small></div>
+  </div>
+  <label class="lab" for="note">Note</label>
+  <input id="note" autocomplete="off" placeholder="Optional">
+  <button id="save" class="go">Add</button>
+  <p class="err" id="err"></p>
+</section>
+<section id="keybox" hidden>
+  <h2>Menu key</h2>
+  <p>Type the menu key once. It is the same key as the Menu and Stock pages, and it stays on this phone.</p>
+  <form id="keyform"><input id="keyin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Menu key"><button>Open</button></form>
+</section>
+<div id="toast" hidden></div>
+<script src="buys.js"></script>
+</body>
+</html>
