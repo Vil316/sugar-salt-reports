@@ -7,7 +7,8 @@
   var SB = { url: 'https://pubrkjkhjfvtoxmvoclu.supabase.co', key: 'sb_publishable_FngnHUpUDsnC29QFyawY-g_VPfZFenx' };
   var SHOPS = ['Kohenoor', 'Bestway Dundee', 'ASDA', 'Rough & Fraser', 'Farmfoods', 'Other'];
   var $ = function (id) { return document.getElementById(id); };
-  var st = { day: today(), rows: [], week: [], sheet: [], stock: [], pick: null, packs: 1, shop: '', open: null, busy: false, err: '' };
+  var START = '2026-12-14';
+  var st = { day: today(), rows: [], week: [], every: [], sheet: [], stock: [], pick: null, packs: 1, shop: '', open: null, busy: false, err: '' };
 
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
   function key() { return store('ssmKey'); }
@@ -37,9 +38,10 @@
     st.busy = true; paint();
     var wk = monday(st.day);
     flush().catch(function () { }).then(function () {
-      return call('buy_list', { p_key: key(), p_from: wk < st.day ? wk : st.day, p_to: shift(st.day > shift(wk, 6) ? st.day : shift(wk, 6), 1) });
+      return call('buy_list', { p_key: key(), p_from: START, p_to: shift(st.day > shift(wk, 6) ? st.day : shift(wk, 6), 1) });
     }).then(function (rows) {
       rows = (rows || []).filter(function (r) { return !r.deleted_at; });
+      st.every = rows;
       st.week = rows.filter(function (r) { return r.day >= wk && r.day <= st.day; });
       st.rows = rows.filter(function (r) { return r.day === st.day; }); st.err = ''; st.got = new Date();
     }, function (e) { st.err = /menu key/i.test(e.message) ? '' : 'No signal. Buys you add will wait on this phone.'; if (/menu key/i.test(e.message)) { store('ssmKey', null); showKey(); } })
@@ -89,7 +91,22 @@
       return '<div class="brow' + (open ? ' open' : '') + (r.wait ? ' wait' : '') + '"' + (r.id ? ' data-row="' + esc(r.id) + '" role="button" tabindex="0"' : '') + '><b>' + esc(r.item) + '</b><span class="r">' + money(r.paid_p) + '</span><small>' + esc(bits) + '</small>'
         + (open ? '<button class="del" data-del="' + esc(r.id) + '">Remove this buy</button>' : '') + '</div>';
     }).join('') : '<p class="none">Nothing bought ' + (st.day === t ? 'today' : 'this day') + ' yet.</p>');
+    paintShops();
     paintForm();
+  }
+
+  /* what went to each shop (Boss counts as a shop): this week and since the takeover, phone buys + sheet + waiting */
+  function paintShops() {
+    var wk0 = monday(st.day), wk1 = shift(wk0, 6), m = {};
+    st.every.concat(st.sheet).concat(queue()).forEach(function (r) {
+      if (r.day < START) return;
+      var n = (r.supplier || '').trim() || 'Shop not given'; if (n === 'Bestway Dundee') n = 'Bestway';
+      var k = n.toLowerCase(), e = m[k] || (m[k] = { n: n, w: 0, all: 0 });
+      e.all += r.paid_p; if (r.day >= wk0 && r.day <= wk1) e.w += r.paid_p;
+    });
+    var rows = Object.keys(m).map(function (k) { return m[k]; }).sort(function (a, b) { return b.all - a.all; });
+    $('byshop').innerHTML = rows.length ? '<h3>By shop</h3><div class="srow sh"><span></span><span>This week</span><span>Since 14 Dec</span></div>'
+      + rows.map(function (e) { return '<div class="srow"><b>' + esc(e.n) + '</b><span>' + money(e.w) + '</span><span>' + money(e.all) + '</span></div>'; }).join('') : '';
   }
 
   function rough() { var it = st.pick; return it ? Math.round(it.pp * st.packs) : 0; }

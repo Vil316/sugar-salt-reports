@@ -38,3 +38,12 @@
 #toast{position:fixed;left:18px;right:18px;bottom:calc(env(safe-area-inset-bottom) + 18px);padding:14px 16px;background:var(--tx);color:var(--on);font-weight:500}
 .bhero .cap2{padding:0;margin:0;border:0}
 #hits .picked button{display:inline-block;width:auto;min-height:36px;padding:0;border:0;background:none}
+
+#byshop{border-bottom:1px solid var(--ln)}
+#byshop:empty{display:none}
+#byshop h3{margin:0;padding:18px 18px 6px;font:500 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mu)}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) 96px 110px;padding:10px 18px;border-top:1px solid var(--ln);align-items:baseline}
+.srow b{font:600 17px/1.2 var(--serif)}
+.srow span{text-align:right;font:500 15px var(--mono)}
+.srow.sh{border-top:0;padding-top:0;padding-bottom:6px}
+.srow.sh span{font:12px var(--mono);color:var(--mu)}
