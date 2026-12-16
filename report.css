@@ -117,3 +117,10 @@ td small{display:block;color:var(--mu);font-size:13px}
 .hrow .n{font:13px var(--mono);color:var(--dim);padding-top:2px}
 .hrow .r{font-family:var(--mono)}
 .hrow small{display:block;color:var(--mu);font-size:13px}
+/* Profit: sales minus the sheet's rough costs */
+.pl td{padding:9px 0}
+.pl tr.sum td{border-top:1px solid var(--mu);color:var(--tx)}
+.pl tr.net td{border-top:1px solid var(--tx);padding-top:12px;font:600 24px/1.1 var(--serif)}
+.pl tr.net td.r{font:600 28px/1 var(--serif);letter-spacing:-.02em;color:var(--ac)}
+.pl tr.net td.r.neg{color:var(--bad)}
+.pl .plf{margin:10px 0 0;font-size:13px;color:var(--dim)}
