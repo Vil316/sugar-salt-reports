@@ -196,12 +196,14 @@
     var shopCard = Math.max(0, r.card - (r.online || 0));
     var over = Math.round(c.weekly.reduce(function (s, w) { return s + w[1]; }, 0) * days / 6 + shopCard * c.cardPct / 100);
     /* 19 Dec: Uber Eats and Just Eat are left out of profit (sales and commission) until Vilson has their invoices, as in the sheet */
-    var shop = r.total - app;
+    var shop = r.total - app, pay = 0;
+    (c.payouts || []).forEach(function (x) { if (x[0] >= a0 && x[0] < b0 && x[0] >= c.start) pay += x[1]; });
     var boss = Math.round(((days - hol) * c.bossTerm + hol * c.bossHol) / 6), wage = Math.round(c.wage * days / 6);
-    var exp = bought + over + boss, net = shop - exp - wage;
+    var exp = bought + over + boss, net = shop + pay - exp - wage;
     var line = function (n, v, sub, cls) { return '<tr' + (cls ? ' class="' + cls + '"' : '') + '><td>' + n + (sub ? '<small>' + sub + '</small>' : '') + '</td><td class="r">' + fmt(v) + '</td></tr>'; };
     return '<section class="sec pl"><h2>Profit<span>' + days + (days === 1 ? ' shop day' : ' shop days') + '</span></h2><table>'
       + line(app ? 'Shop sales' : 'Sales', shop, app ? 'Uber Eats and Just Eat left out' : '')
+      + (pay ? line('App payouts', pay, 'Uber Eats and Just Eat, from invoices') : '')
       + line('Stuff bought', -bought, buyN + (buyN === 1 ? ' purchase' : ' purchases'))
       + line('Overheads', -over, 'Rent, bills, card fees, repairs')
       + line('Boss', -boss, hol ? hol + ' holiday ' + (hol === 1 ? 'day' : 'days') : '')
