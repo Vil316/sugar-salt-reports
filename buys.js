@@ -8,7 +8,7 @@
   var SHOPS = ['Kohenoor', 'Bestway Dundee', 'ASDA', 'Rough & Fraser', 'Farmfoods', 'Other'];
   var $ = function (id) { return document.getElementById(id); };
   var START = '2026-12-14';
-  var st = { day: today(), rows: [], week: [], every: [], sheet: [], stock: [], pick: null, packs: 1, shop: '', open: null, busy: false, err: '' };
+  var st = { mode: 'day', day: today(), rows: [], week: [], every: [], sheet: [], stock: [], pick: null, packs: 1, shop: '', open: null, busy: false, err: '' };
 
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
   function key() { return store('ssmKey'); }
@@ -55,7 +55,11 @@
     var rk = store('ssrKey'); if (!rk) return;
     call('profit_costs_get', { p_till: 'sugar-salt', p_key: rk }).then(function (r) {
       var b = r && r.data && r.data.buys || [];
-      st.sheet = b.filter(function (x) { return x.length >= 4; }).map(function (x) { return { sheet: true, day: x[0], paid_p: x[1], item: x[2], supplier: x[3] || '' }; });
+      st.sheet = b.filter(function (x) { return x.length >= 4; }).map(function (x) {
+        var n = String(x[4] || ''), photo = /Photo:/i.test(n);
+        n = n.replace(/\.?\s*Photo:\s*\S+/gi, '').replace(/^\s*[.;,]\s*|\s*[.;,]\s*$/g, '').trim();
+        return { sheet: true, day: x[0], paid_p: x[1], item: x[2], supplier: x[3] || '', note: n, photo: photo, rough: !!x[5] };
+      });
       store('ssBuySheet', JSON.stringify(st.sheet)); paint();
     }).catch(function () { });
   }
@@ -73,7 +77,9 @@
   function paint() {
     var t = today();
     if (!st.sheet.length) { try { st.sheet = JSON.parse(store('ssBuySheet') || '[]'); } catch (e) { } }
+    if (st.mode === 'week') return paintWeek();
     var wk0 = monday(st.day), sh = st.sheet.filter(function (r) { return r.day === st.day; });
+    $('tabs').innerHTML = tabs(); $('add').hidden = !key(); $('copy').hidden = true;
     $('label').textContent = st.day === t ? 'Today' : st.day === shift(t, -1) ? 'Yesterday' : new Date(st.day + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
     $('next').disabled = st.day >= t;
     $('refresh').classList.toggle('spin', st.busy);
@@ -85,14 +91,60 @@
     var wk = st.week.reduce(function (a, r) { return a + r.paid_p; }, 0) + queue().filter(function (b) { return b.day >= monday(st.day) && b.day <= st.day && b.day !== st.day; }).reduce(function (a, b) { return a + b.paid_p; }, 0) + q.reduce(function (a, b) { return a + b.paid_p; }, 0)
       + st.sheet.filter(function (r) { return r.day >= wk0 && r.day <= st.day; }).reduce(function (a, r) { return a + r.paid_p; }, 0);
     $('week').textContent = 'This week ' + money(wk);
-    $('list').innerHTML = (st.err ? '<p class="none err">' + esc(st.err) + '</p>' : '') + (all.length ? all.map(function (r) {
-      var bits = [r.supplier, r.stock_item && r.packs ? r.packs + (Number(r.packs) === 1 ? ' pack' : ' packs') : '', r.note, r.wait ? 'waiting for signal' : '', r.sheet ? 'in your sheet' : ''].filter(Boolean).join(' · ');
-      var open = r.id && st.open === r.id;
-      return '<div class="brow' + (open ? ' open' : '') + (r.wait ? ' wait' : '') + '"' + (r.id ? ' data-row="' + esc(r.id) + '" role="button" tabindex="0"' : '') + '><b>' + esc(r.item) + '</b><span class="r">' + money(r.paid_p) + '</span><small>' + esc(bits) + '</small>'
-        + (open ? '<button class="del" data-del="' + esc(r.id) + '">Remove this buy</button>' : '') + '</div>';
-    }).join('') : '<p class="none">Nothing bought ' + (st.day === t ? 'today' : 'this day') + ' yet.</p>');
+    $('list').innerHTML = (st.err ? '<p class="none err">' + esc(st.err) + '</p>' : '') + (all.length ? all.map(row).join('') : '<p class="none">Nothing bought ' + (st.day === t ? 'today' : 'this day') + ' yet.</p>');
     paintShops();
     paintForm();
+  }
+
+  function tabs() { return '<button data-mode="day"' + (st.mode === 'day' ? ' class="on"' : '') + '>Day</button><button data-mode="week"' + (st.mode === 'week' ? ' class="on"' : '') + '>Week</button>'; }
+  function waiting() { return queue().map(function (b) { return { wait: true, day: b.day, item: b.item, supplier: b.supplier, packs: b.packs, paid_p: b.paid_p, note: b.note, stock_item: b.stock_item }; }); }
+  function dlabel(day, o) { return new Date(day + 'T12:00:00').toLocaleDateString('en-GB', o || { weekday: 'short', day: 'numeric', month: 'short' }); }
+
+  /* Week (19 Dec, Vilson: "a proper list of everything bought in a week to close it"): every buy Monday to Sunday from
+     the phone and from the sheet's Purchases tab, by day, each with its shop and where it came from; prices nobody gave
+     are marked. The total is the Shopping line of the Sales page's Week view. */
+  function weekRows() {
+    var a = monday(st.day), b = shift(a, 6);
+    return st.sheet.concat(st.every).concat(waiting()).filter(function (r) { return r.day >= a && r.day <= b && r.day >= START; })
+      .sort(function (x, y) { return x.day < y.day ? -1 : x.day > y.day ? 1 : (y.paid_p - x.paid_p); });
+  }
+  function paintWeek() {
+    var t = today(), a = monday(st.day), b = shift(a, 6), rows = weekRows();
+    $('tabs').innerHTML = tabs(); $('add').hidden = true; $('copy').hidden = !rows.length;
+    $('label').textContent = a === monday(t) ? 'This week' : 'Week of ' + dlabel(a, { day: 'numeric', month: 'short' });
+    $('next').disabled = a >= monday(t);
+    $('refresh').classList.toggle('spin', st.busy); $('refresh').classList.toggle('off', !!st.err);
+    $('upd').textContent = st.busy ? 'Loading' : '';
+    var tot = rows.reduce(function (s, r) { return s + r.paid_p; }, 0), rough = rows.filter(function (r) { return r.rough; });
+    $('total').textContent = money(tot);
+    $('week').textContent = dlabel(a, { day: 'numeric', month: 'short' }) + ' to ' + dlabel(b, { day: 'numeric', month: 'short' }) + ' · ' + rows.length + (rows.length === 1 ? ' buy' : ' buys')
+      + (rough.length ? ' · ' + rough.length + ' at rough price (' + money(rough.reduce(function (s, r) { return s + r.paid_p; }, 0)) + ')' : '');
+    var h = st.err ? '<p class="none err">' + esc(st.err) + '</p>' : '', day = '';
+    rows.forEach(function (r) {
+      if (r.day !== day) {
+        day = r.day; var dt = rows.filter(function (x) { return x.day === day; }).reduce(function (s, x) { return s + x.paid_p; }, 0);
+        h += '<div class="dhead"><b>' + esc(dlabel(day, { weekday: 'long', day: 'numeric', month: 'short' })) + '</b><span>' + money(dt) + '</span></div>';
+      }
+      h += row(r);
+    });
+    $('list').innerHTML = h || '<p class="none">Nothing bought this week yet.</p>';
+    paintShops();
+  }
+  function row(r) {
+    var bits = [r.supplier || 'Shop not given', r.stock_item && r.packs ? r.packs + (Number(r.packs) === 1 ? ' pack' : ' packs') : '', r.note, r.rough ? 'rough price, none given' : '', r.photo ? 'receipt kept' : '', r.wait ? 'waiting for signal' : '', r.sheet ? 'in your sheet' : 'added on phone'].filter(Boolean).join(' · ');
+    var open = r.id && st.open === r.id;
+    return '<div class="brow' + (open ? ' open' : '') + (r.wait ? ' wait' : '') + (r.rough ? ' rough' : '') + '"' + (r.id ? ' data-row="' + esc(r.id) + '" role="button" tabindex="0"' : '') + '><b>' + esc(r.item) + '</b><span class="r">' + money(r.paid_p) + '</span><small>' + esc(bits) + '</small>'
+      + (open ? '<button class="del" data-del="' + esc(r.id) + '">Remove this buy</button>' : '') + '</div>';
+  }
+  function copyWeek() {
+    var a = monday(st.day), rows = weekRows(), day = '', out = ['Sugar & Salt buys, week of ' + dlabel(a, { day: 'numeric', month: 'long', year: 'numeric' }), ''];
+    rows.forEach(function (r) {
+      if (r.day !== day) { day = r.day; out.push(dlabel(day, { weekday: 'long', day: 'numeric', month: 'short' })); }
+      out.push('  ' + r.item + ', ' + (r.supplier || 'shop not given') + ', ' + money(r.paid_p) + (r.rough ? ' (rough price)' : ''));
+    });
+    out.push('', 'Total ' + money(rows.reduce(function (s, r) { return s + r.paid_p; }, 0)));
+    var txt = out.join('\n');
+    (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { toast('Week list copied'); }, function () { toast('Could not copy'); });
   }
 
   /* what went to each shop (Boss counts as a shop): this week and since the takeover, phone buys + sheet + waiting */
@@ -151,8 +203,10 @@
 
   document.addEventListener('click', function (e) {
     var b = e.target.closest('button,[data-row]'); if (!b || b.disabled) return;
-    if (b.id === 'prev') { st.day = shift(st.day, -1); st.open = null; load(); }
-    else if (b.id === 'next') { st.day = shift(st.day, 1); st.open = null; load(); }
+    if (b.dataset.mode) { st.mode = b.dataset.mode; if (st.mode === 'day') st.day = monday(st.day) === monday(today()) ? today() : st.day; st.open = null; paint(); }
+    else if (b.id === 'copy') copyWeek();
+    else if (b.id === 'prev') { st.day = shift(st.day, st.mode === 'week' ? -7 : -1); st.open = null; load(); }
+    else if (b.id === 'next') { st.day = shift(st.day, st.mode === 'week' ? 7 : 1); if (st.day > today()) st.day = today(); st.open = null; load(); }
     else if (b.id === 'refresh') load();
     else if (b.id === 'save') save();
     else if (b.dataset.pick) pick(b.dataset.pick);

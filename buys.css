@@ -47,3 +47,9 @@
 .srow span{text-align:right;font:500 15px var(--mono)}
 .srow.sh{border-top:0;padding-top:0;padding-bottom:6px}
 .srow.sh span{font:12px var(--mono);color:var(--mu)}
+
+.dhead{display:grid;grid-template-columns:minmax(0,1fr) auto;padding:16px 18px 8px;border-bottom:1px solid var(--ln);font:500 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mu)}
+.dhead span{letter-spacing:0;font-size:14px;color:var(--tx)}
+.brow.rough .r{color:var(--warn)}
+.copyw{padding:18px}
+.copyw button{width:100%;min-height:52px;border:1px solid var(--ln);font:500 13px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--tx)}
