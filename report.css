@@ -127,3 +127,4 @@ td small{display:block;color:var(--mu);font-size:13px}
 /* four page links (Sales, Menu, Stock, Buys) beside the name: keep them on one line on a narrow phone */
 .brand b{white-space:nowrap}
 @media (max-width:430px){.pg a{margin-left:10px;letter-spacing:.1em}#refresh #upd{display:none}}
+.pl tr.net td small{display:block;font:400 13px/1.35 var(--sans);color:var(--mu);margin-top:4px;letter-spacing:0}

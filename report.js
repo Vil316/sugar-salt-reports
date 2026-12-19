@@ -180,8 +180,44 @@
       .catch(function () { })
       .then(function () { pl.busy = false; if (st.rows) render(); });
   }
+  /* Week and Month (19 Dec, Vilson): the whole period's costs first (every Mon-Sat of it: bills, boss, shopping so far,
+     1.2% on card so far), then how much shop sales have covered, then what's left for him against his wage target.
+     Same rules as the sheet's Profit & loss tab. Day keeps the day-by-day sum below. */
+  function costsFirst(r, p) {
+    var c = pl.d, a0 = iso(p.a), b0 = iso(p.b), days = 0, hol = 0;
+    var s0 = new Date(c.start + 'T00:00:00').getTime(); if (p.a < s0) r = sum(s0, p.b); /* sales before the takeover don't count */
+    for (var t = p.a; t < p.b; t = addDays(t, 1)) {
+      var ds = iso(t); if (ds < c.start || new Date(t).getDay() === 0) continue;
+      days++; if (c.holidays.some(function (h) { return h[0] <= ds && ds <= h[1]; })) hol++;
+    }
+    if (!days) return '';
+    var bought = 0, buyN = 0, pay = 0;
+    c.buys.forEach(function (b) { if (b[0] >= a0 && b[0] < b0 && b[0] >= c.start) { bought += b[1]; buyN++; } });
+    (c.payouts || []).forEach(function (x) { if (x[0] >= a0 && x[0] < b0 && x[0] >= c.start) pay += x[1]; });
+    var app = ['uberD', 'uberC', 'jeD', 'jeC'].reduce(function (s, k) { return s + (r[k] || 0); }, 0);
+    var bills = c.weekly.reduce(function (s, w) { return s + w[1]; }, 0) * days / 6;
+    var fees = Math.max(0, r.card - (r.online || 0)) * c.cardPct / 100;
+    var boss = ((days - hol) * c.bossTerm + hol * c.bossHol) / 6, wage = Math.round(c.wage * days / 6);
+    var costs = Math.round(bills + fees + boss + bought); bills = Math.round(bills); fees = Math.round(fees); boss = Math.round(boss);
+    var shop = r.total - app, got = shop + pay, left = got - costs;
+    var wk = st.p === 'week', line = function (n, v, sub, cls) { return '<tr' + (cls ? ' class="' + cls + '"' : '') + '><td>' + n + (sub ? '<small>' + sub + '</small>' : '') + '</td><td class="r">' + fmt(v) + '</td></tr>'; };
+    return '<section class="sec pl"><h2>' + (wk ? 'Week' : 'Month') + '\u2019s costs first<span>' + days + ' shop days</span></h2><table>'
+      + line('Bills', -bills, 'Rent, power, water, internet, Dojo, insurance, repairs')
+      + line('Card fees', -fees, c.cardPct + '% of card sales so far')
+      + line('Boss', -boss, hol ? hol + ' holiday ' + (hol === 1 ? 'day' : 'days') : '')
+      + line('Shopping', -bought, buyN + (buyN === 1 ? ' buy' : ' buys') + ' so far')
+      + line('Costs', -costs, '', 'sum')
+      + line('Shop sales', shop, app ? 'Uber Eats and Just Eat left out' : 'So far')
+      + (pay ? line('App payouts', pay, 'From invoices') : '')
+      + (left < 0
+        ? '<tr class="net"><td>Still to cover<small>Then your wage target ' + fmt(wage) + '</small></td><td class="r neg">' + fmt(-left) + '</td></tr>'
+        : '<tr class="net"><td>Left for you<small>Your wage target ' + fmt(wage) + (left >= wage ? ', plus ' + fmt(left - wage) + ' profit' : ', ' + fmt(wage - left) + ' to go') + '</small></td><td class="r">' + fmt(left) + '</td></tr>')
+      + '</table><p class="sub plf">Rough costs from your Profit Plan sheet' + (pl.at ? ', copied ' + new Date(pl.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ' ' + hhmm(pl.at) : '') + '.</p></section>';
+  }
+
   function profit(r, p) {
     var c = pl.d; if (!c) return '';
+    if (st.p !== 'day') return costsFirst(r, p);
     /* today counts once the first sale is in, so the morning doesn't start with a day of costs and no takings */
     var today = midnight(new Date()), end = sales().some(function (s) { return s.t >= today; }) ? today : addDays(today, -1);
     var days = 0, hol = 0, a0 = iso(p.a), b0 = iso(p.b);
