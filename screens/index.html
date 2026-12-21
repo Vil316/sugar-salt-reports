@@ -8,8 +8,8 @@ iframe{position:absolute;inset:0;width:100%;height:100%;border:0;visibility:hidd
 /* One page per TV. ?1 = breakfast until 11:00, then burgers. ?2 chips, ?3 build your own, ?4 pies, potatoes, drinks.
    Both of screen 1's boards are loaded at the start, so the 11:00 switch needs no internet. */
 var s=(location.search.match(/\d/)||[''])[0];
-var plan={'1':[['1',0],['2',11*60]],'2':[['5',0]],'3':[['3',0]],'4':[['4',0]]}[s]; // a third entry = swap with that board every 30 s
-if(!plan){document.body.innerHTML='<div class="pick">Pick this TV\'s screen:<br><a href="?1">1 Breakfast → Chips at 11</a><a href="?2">2 Burgers &amp; drinks</a><a href="?3">3 Build your own</a><a href="?4">4 Pies &amp; potatoes</a></div>'}
+var plan={'1':[['4',0]],'2':[['3',0]],'3':[['1',0],['2',11*60]],'4':[['5',0]]}[s]; // 21 Dec: 1 pies, 2 build your own, 3 breakfast then chips, 4 burgers + drinks // a third entry = swap with that board every 30 s
+if(!plan){document.body.innerHTML='<div class="pick">Pick this TV\'s screen:<br><a href="?1">1 Pies &amp; potatoes</a><a href="?2">2 Build your own</a><a href="?3">3 Breakfast → Chips at 11</a><a href="?4">4 Burgers &amp; drinks</a></div>'}
 else{
  // School lunch (St Paul's): old till prices on every board. Mon-Wed 13:10-14:00, Thu-Fri 12:20-13:10.
  function lunch(d){var w=d.getDay(),m=d.getHours()*60+d.getMinutes();return (w>=1&&w<=3&&m>=790&&m<840)||((w===4||w===5)&&m>=740&&m<790)}
