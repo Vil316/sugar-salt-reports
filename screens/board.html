@@ -98,6 +98,7 @@ h2.second{margin-top:40px}
 .dealbox .row{border-top:2px solid rgba(18,18,15,.18)!important}
 .row small,.q2 .t:not(.ch) .row small,.q4 .row small,.q5 .row small{font-size:26px!important;color:#bdb7aa}
 .add,.q2 .add,.q2 .ch .add,.q4 .add{font-size:25px!important;color:#d8d2c5}.q5 .add{font-size:25px!important;color:#d8d2c5;white-space:nowrap;padding:12px 14px!important}.q2 .dealbox .row.deal small{font-size:24px!important}.q5 .dealbox .row.deal small{font-size:24px!important}
+.q3 .col:last-child .words{font-size:31px;line-height:1.42}.q3 .col:last-child h2{font-size:62px;margin-bottom:14px}.q3 .col:last-child h2.second{margin-top:30px}.q3 .dealbox{margin-top:30px;padding:18px 28px 12px}.q3 .dealbox .row{padding:8px 0!important}
 </style></head><body>
 <div id="fit"><div id="out"></div></div>
 <script src="data.js"></script>
@@ -126,8 +127,9 @@ function STK(w,c){
  if(SV==='D')return '<div class="lab vD"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="100"/></svg><span class="'+cls+'">'+br+'</span></div>';
  return '<div class="lab"><svg viewBox="0 0 200 200"><polygon points="100.0,0.0 114.6,17.3 134.2,6.0 142.0,27.3 164.3,23.4 164.3,46.0 186.6,50.0 178.9,71.3 198.5,82.6 184.0,100.0 198.5,117.4 178.9,128.7 186.6,150.0 164.3,154.0 164.3,176.6 142.0,172.7 134.2,194.0 114.6,182.7 100.0,200.0 85.4,182.7 65.8,194.0 58.0,172.7 35.7,176.6 35.7,154.0 13.4,150.0 21.1,128.7 1.5,117.4 16.0,100.0 1.5,82.6 21.1,71.3 13.4,50.0 35.7,46.0 35.7,23.4 58.0,27.3 65.8,6.0 85.4,17.3"/></svg><span class="'+cls+'">'+br+'</span></div>';}
 var PROMOS={
- '1':[{c:'--coral',lab:'DEAL',t:['Pie &','a drink'],d:'Any pie + a tea or a can',p:395},
+ '1':[{c:'--coral',lab:'DEAL',t:['Roll &','a Brew'],d:'Bacon or egg roll + a cup of tea',p:350},
       {c:'--amber',lab:'BIG ONE',t:['The Full','Dundee'],d:'Three bacon, two sausages, black pudding, polony, two eggs, two hash browns, tattie scone, beans, mushrooms, tomato and a roll',p:1195},
+      {c:'--coral',lab:'DEAL',t:['Roll &','a Coffee'],d:'Bacon or egg roll + a latte',p:425},
       {c:'--amber',lab:'NEW',t:['The','Big Scot'],d:'Lorne sausage, black pudding, egg and a tattie scone',p:545}],
  '2':[{c:'--green',lab:'DEAL',t:['Chips','& a can'],d:'Regular chips + any can',p:445},
       {c:'--green',lab:'DEAL',t:['Peri Peri','& a can'],d:'Peri peri chips + any can',p:495},
@@ -137,11 +139,11 @@ var PROMOS={
       {c:'--coral',lab:'NEW',t:['Hash Brown','Burger'],d:'Beef patty, crispy hash brown and cheese',p:595},
       {c:'--amber',lab:'DOUBLE',t:['Double','Burger'],d:'Two 4oz beef patties. Make it a meal +3.00',p:545},
       {c:'--blue',lab:'HOT',t:['Latte'],d:'Or a cappuccino, flat white, americano or mocha. All 2.45',p:245}],
- '3':[{c:'--coral',lab:'YOUR WAY',t:['Your roll,','your way'],d:'Pick a base, one filling, salad and sauce',p:395,from:true},
+ '3':[{c:'--coral',lab:'MEAL DEAL',t:['Panini','meal'],d:'Any panini + chips + a can or a tea',p:845},
+      {c:'--coral',lab:'YOUR WAY',t:['Your roll,','your way'],d:'Pick a base, one filling, salad and sauce',p:395,from:true},
       {c:'--amber',lab:'TOASTED',t:['Peri Peri','Panini'],d:'Peri peri chicken and melted cheese, toasted',p:495},
       {c:'--green',lab:'YOUR WAY',t:['Make it','a wrap'],d:'Any filling, salad and sauce in a wrap',p:495}],
- '4':[{c:'--coral',lab:'MEAL DEAL',t:['Pie','meal'],d:'Any pie + chips + any can',p:645},
-      {c:'--coral',lab:'DEAL',t:['Pie &','a drink'],d:'Any pie + a tea or a can',p:395},
+ '4':[{c:'--coral',lab:'MEAL DEAL',t:['Pie','meal'],d:'Any pie + chips + a can or a tea',p:645},
       {c:'--amber',lab:'FAVOURITE',t:['Tuna','& cheese'],d:'Baked potato with tuna mayo and melted cheese. Or cheese & beans 4.95',p:645},
       {c:'--green',lab:'FRESH',t:['Salad','Box'],d:'Any filling with a full salad and your sauce',p:495}],
  '6':[{c:'--blue',lab:'HOT',t:['Latte'],d:'Or a cappuccino, flat white, americano or mocha. All 2.45',p:245},
@@ -149,7 +151,10 @@ var PROMOS={
 };
 
 function drow(i){return row(i).replace('class="row"','class="row deal"')}
-var DEALS1=[{n:'Pie & a Drink',d:'Any pie + a tea or a can',p:395},{n:'Roll & a Brew',d:'Bacon or egg roll + a tea',p:350},{n:'Roll & a Coffee',d:'Bacon or egg roll + a latte',p:425}];
+/* Make it a meal (Vilson, 21 Dec 2026): chips and a drink on almost anything */
+function mrow(n,p,d){return '<div class="row deal"><div><b>'+n+'</b>'+(d?'<small>'+d+'</small>':'')+'</div><span class="p">'+p+'</span></div>'}
+var MEALBOX='<div class="dealbox"><h2>Make it a meal</h2>'+mrow('Chips + a drink','+3.50','Any can or a tea')+mrow('Peri Peri chips','+0.50')+mrow('Cheese on chips','+1.00')+'</div>';
+var DEALS1=[{n:'Roll & a Brew',d:'Bacon or egg roll + a tea',p:350},{n:'Roll & a Coffee',d:'Bacon or egg roll + a latte',p:425}];
 var SPUD=[{n:'Cheese & Beans',p:495},{n:'Tuna Mayo',p:545},{n:'Coronation Chicken',p:545},{n:'Chicken Tikka',p:545},{n:'Chicken & Bacon Mayo',p:545},{n:'Tuna Mayo & Cheese',p:645}];
 var LOADED=[{n:'Salty Chips',hero:1,d:'Peri peri chicken, cheese, jalapeños, chipotle',p:595},{n:'Macaroni & Chips',d:'Macaroni cheese on chips',p:695},{n:'Chicken Curry & Chips',d:'Chicken curry on chips',p:695},{n:'Mince, Gravy & Chips',d:'Mince and gravy on chips',p:745},{n:'Steak, Gravy & Chips',d:'Steak and gravy on chips',p:745}];
 var MEALS=[{n:'Single Burger',d:'+ chips + any can',p:695},{n:'Double Burger',d:'+ chips + any can',p:845},{n:'Bacon Cheeseburger',d:'+ chips + any can',p:895},{n:'Hash Brown Burger',d:'+ chips + any can',p:895}];
@@ -160,7 +165,7 @@ var COMBO=[{n:'Chips & Cheese',p:445},{n:'Chips & Curry Sauce',p:445},{n:'Chips 
 var L={
 '1':col('--amber','<h2>Rolls</h2>'+B.rolls.map(nod).map(row).join('')+'<div class="add">'+B.extras.map(ex).join('<br>')+'</div>','t')+
     col('--amber','<h2>Boxes</h2>'+[{n:'The Full Dundee',d:'The works, see left',p:1195},B.boxes[1],B.boxes[2]].map(row).join('')+
-     '<div class="dealbox"><h2>Deals</h2>'+DEALS1.map(drow).join('')+'</div>','t'),
+     '<div class="dealbox"><h2>Deals</h2>'+DEALS1.map(drow).join('')+mrow('Make it a meal','+3.50','Add chips + a can or a tea')+'</div>','t'),
 '2':col('--green','<h2>Chips</h2>'+M.chips.map(row).join('')+'<h2 class="second fav">Favourites</h2>'+FAV.map(row).join('')+'<div class="add"><b>Add any topping</b> <span class="p">+1.00</span> each<br>'+M.toppings.names+'<br><b>Dip pot</b> <span class="p">0.75</span></div>','t ch')+
     col('--green','<h2>Loaded</h2>'+LOADED.map(row).join('')+
     '<div class="dealbox"><h2>Deals</h2>'+[{n:'Chips & a Can',d:'Regular chips + any can',p:445},{n:'Peri Peri & a Can',d:'Peri peri chips + any can',p:495}].map(drow).join('')+'</div>','t'),
@@ -168,9 +173,9 @@ var L={
     '<div class="dealbox"><h2>Burger meals</h2>'+MEALS.map(drow).join('')+'</div>','t')+
     col('--blue','<h2>Hot drinks</h2>'+HOT.map(row).join('')+'<h2 class="second">Cold drinks</h2>'+row({n:'Cans',p:145})+words(CANS)+row({n:'Bottle of water',p:145}),'t'),
 '3':col('--coral','<h2>Base</h2>'+Y.bases.map(row).join('')+'<div class="add">'+Y.extras.map(ex).join('<br>')+'</div><h2 class="second" style="color:var(--tx)">Salad</h2>'+words(Y.salad),'t')+
-    col('--coral','<h2>Filling</h2>'+words(Y.fillings)+'<h2 class="second" style="color:var(--tx)">Sauce</h2>'+words(Y.sauces)),
+    col('--coral','<h2>Filling</h2>'+words(Y.fillings)+'<h2 class="second" style="color:var(--tx)">Sauce</h2>'+words(Y.sauces)+MEALBOX),
 '4':col('--coral','<h2>Pies <span class="p">'+f(M.pies.p)+'</span></h2>'+M.pies.names.map(function(n){return '<div class="row"><div><b>'+n+'</b></div></div>'}).join('')+
-    '<div class="dealbox"><h2>Pie deals</h2>'+[{n:'Pie Meal',d:'Any pie + chips + any can',p:645},{n:'Pie & a Drink',d:'Any pie + a tea or a can',p:395}].map(drow).join('')+'</div>','t')+
+    MEALBOX,'t')+
     col('--amber','<h2>Baked potatoes</h2>'+SPUD.map(row).join('')+'<div class="add"><b>Or any filling</b> <span class="p">5.45</span><br><b>Extra cheese</b> <span class="p">+1.00</span></div>'+'<h2 class="second" style="color:var(--green)">Salad box</h2>'+row({n:'Salad Box',d:'Any filling, full salad, your sauce',p:495}),'t')
 ,
 '6':col('--blue','<h2>Hot drinks</h2>'+HOT.map(row).join(''),'t')+
