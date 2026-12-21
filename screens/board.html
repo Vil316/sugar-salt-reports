@@ -129,13 +129,13 @@ var PROMOS={
  '1':[{c:'--coral',lab:'DEAL',t:['Roll &','a Brew'],d:'Bacon or egg roll + a cup of tea',p:350},
       {c:'--amber',lab:'BIG ONE',t:['The Full','Dundee'],d:'Three bacon, two sausages, black pudding, polony, two eggs, two hash browns, tattie scone, beans, mushrooms, tomato and a roll',p:1195},
       {c:'--coral',lab:'DEAL',t:['Roll &','a Coffee'],d:'Bacon or egg roll + a latte',p:425},
-      {c:'--amber',lab:'NEW',t:['The','Big Scot'],d:'Lorne sausage, black pudding, egg and a tattie scone',p:445}],
+      {c:'--amber',lab:'NEW',t:['The','Big Scot'],d:'Lorne sausage, black pudding, egg and a tattie scone',p:545}],
  '2':[{c:'--green',lab:'DEAL',t:['Chips','& a can'],d:'Regular chips + any can',p:395},
       {c:'--green',lab:'NEW',t:['Salty','Chips'],d:'Peri peri chicken, cheese, jalapeños, chipotle',p:595},
       {c:'--green',lab:'FAVOURITE',t:['Cheese &','curry chips'],d:'Chips, cheese & curry sauce',p:545}],
- '5':[{c:'--coral',lab:'MEAL DEAL',t:['Burger','meal'],d:'Single burger + chips + any can',p:645},
-      {c:'--coral',lab:'NEW',t:['Hash Brown','Burger'],d:'Beef patty, crispy hash brown and cheese',p:525},
-      {c:'--amber',lab:'DOUBLE',t:['Double','Burger'],d:'Two 4oz beef patties. Make it a meal +2.50',p:545},
+ '5':[{c:'--coral',lab:'MEAL DEAL',t:['Burger','meal'],d:'Single burger + chips + any can',p:695},
+      {c:'--coral',lab:'NEW',t:['Hash Brown','Burger'],d:'Beef patty, crispy hash brown and cheese',p:595},
+      {c:'--amber',lab:'DOUBLE',t:['Double','Burger'],d:'Two 4oz beef patties. Make it a meal +3.00',p:545},
       {c:'--blue',lab:'HOT',t:['Latte'],d:'Or a cappuccino, flat white, americano or mocha. All 2.45',p:245}],
  '3':[{c:'--coral',lab:'YOUR WAY',t:['Your roll,','your way'],d:'Pick a base, one filling, salad and sauce',p:395,from:true},
       {c:'--amber',lab:'TOASTED',t:['Peri Peri','Panini'],d:'Peri peri chicken and melted cheese, toasted',p:495},
@@ -151,7 +151,7 @@ function drow(i){return row(i).replace('class="row"','class="row deal"')}
 var DEALS1=[{n:'Roll & a Brew',d:'Bacon or egg roll + a tea',p:350},{n:'Roll & a Coffee',d:'Bacon or egg roll + a latte',p:425}];
 var SPUD=[{n:'Cheese & Beans',p:495},{n:'Tuna Mayo',p:545},{n:'Coronation Chicken',p:545},{n:'Chicken Tikka',p:545},{n:'Chicken & Bacon Mayo',p:545},{n:'Tuna Mayo & Cheese',p:645}];
 var LOADED=[{n:'Salty Chips',hero:1,d:'Peri peri chicken, cheese, jalapeños, chipotle',p:595},{n:'Macaroni & Chips',d:'Macaroni cheese on chips',p:695},{n:'Chicken Curry & Chips',d:'Chicken curry on chips',p:695},{n:'Mince, Gravy & Chips',d:'Mince and gravy on chips',p:745},{n:'Steak, Gravy & Chips',d:'Steak and gravy on chips',p:745}];
-var MEALS=[{n:'Single Burger',d:'+ chips + any can',p:645},{n:'Double Burger',d:'+ chips + any can',p:795},{n:'Bacon Cheeseburger',d:'+ chips + any can',p:795},{n:'Hash Brown Burger',d:'+ chips + any can',p:775}];
+var MEALS=[{n:'Single Burger',d:'+ chips + any can',p:695},{n:'Double Burger',d:'+ chips + any can',p:845},{n:'Bacon Cheeseburger',d:'+ chips + any can',p:895},{n:'Hash Brown Burger',d:'+ chips + any can',p:895}];
 var HOT=[{n:'Espresso',p:245},{n:'Americano',p:245},{n:'Cappuccino',p:245},{n:'Latte',p:245},{n:'Flat White',p:245},{n:'Mocha',p:245},{n:'Hot Chocolate',p:245},{n:'Tea',p:145}];
 var CANS=['Coke','Diet Coke','Fanta','Irn Bru','Diet Irn Bru','Irn Bru Xtra','Pepsi Max','Dr Pepper','Sprite'];
 var FAV=[{n:'Chips & Cheese',p:445},{n:'Chips & Curry Sauce',p:445},{n:'Chips & Gravy',p:445},{n:'Chips, Cheese & Curry Sauce',p:545}];
@@ -186,8 +186,8 @@ var O={'2|r|Chips':'3.00','2|r|Peri Peri Chips':'3.50','2|r|Chips & Cheese':'4.0
 '5|r|Double Burger':'4.95','5|a|Cheeseburger':'+0.50','5|d|Single Burger':'5.95','5|d|Double Burger':'6.95','5|r|Bottle of water':'1.00',
 '3|r|Chips':'4.95','3|a|Extra filling':'+1.00','3|a|Add cheese':'+0.50',
 '4|r|Tuna Mayo':'4.95','4|r|Coronation Chicken':'4.95','4|r|Chicken Tikka':'4.95','4|r|Chicken & Bacon Mayo':'4.95','4|r|Tuna Mayo & Cheese':'5.45','4|a|Or any filling':'4.95','4|a|Extra cheese':'+0.50'};
-document.querySelectorAll('.layer p').forEach(function(p){p.innerHTML=p.innerHTML.replace('meal +2.50','meal +2.00')});
-var H={'2|545':'4.50','5|645':'5.95','5|545':'4.95','4|645':'5.45'};
+document.querySelectorAll('.layer p').forEach(function(p){p.innerHTML=p.innerHTML.replace('meal +3.00','meal +2.00')});
+var H={'2|545':'4.50','5|695':'5.95','5|545':'4.95','4|645':'5.45'};
 function nm(e){return (e&&e.firstChild&&e.firstChild.nodeType===3?e.firstChild.textContent:(e?e.textContent:'')).trim()}
 document.querySelectorAll('.p').forEach(function(p){var row=p.closest('.row'),k;
  if(row){k=q+'|'+(row.closest('.dealbox')?'d':'r')+'|'+nm(row.querySelector('b'))}

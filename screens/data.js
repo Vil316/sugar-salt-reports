@@ -12,9 +12,9 @@ window.MENU = {
       {n:'Lorne Sausage Roll', p:350},
       {n:'Black Pudding Roll', p:350},
       {n:'Polony Roll', p:350},
-      {n:'The Big Scot', d:'Lorne, black pudding, egg, tattie scone', p:445},
-      {n:'The Ultimate Roll', d:'Bacon, egg, sausage, polony, hash brown', p:495},
-      {n:'Breakfast Wrap', d:'Two bacon, sausage, egg, hash brown, cheese', p:495},
+      {n:'The Big Scot', d:'Lorne, black pudding, egg, tattie scone', p:545},
+      {n:'The Ultimate Roll', d:'Bacon, egg, sausage, polony, hash brown', p:595},
+      {n:'Breakfast Wrap', d:'Two bacon, sausage, egg, hash brown, cheese', p:595},
     ],
     boxes: [
       {n:'The Full Dundee', d:'3 bacon, 2 sausages, black pudding, polony, 2 eggs, 2 hash browns, tattie scone, beans, mushrooms, tomato, roll', p:1195},
@@ -36,7 +36,7 @@ window.MENU = {
     {n:'Chips', p:345},
     {n:'Large Chips', p:495},
     {n:'Peri Peri Chips', p:395},
-    {n:'Chip Roll', p:345},
+    {n:'Chip Roll', p:395},
   ],
   toppings: {names:'Cheese, curry sauce, beans, coleslaw or gravy', p:100},
   loaded: [
@@ -49,11 +49,11 @@ window.MENU = {
   burgers: [
     {n:'Single Burger', d:'4oz quarter-pounder', p:395},
     {n:'Double Burger', d:'Two 4oz patties', p:545},
-    {n:'Bacon Cheeseburger', d:'Patty, two bacon, cheese', p:545},
-    {n:'Hash Brown Burger', d:'Patty, hash brown, cheese', p:525},
+    {n:'Bacon Cheeseburger', d:'Patty, two bacon, cheese', p:595},
+    {n:'Hash Brown Burger', d:'Patty, hash brown, cheese', p:595},
   ],
   burgerExtras: [
-    {n:'Make it a meal', d:'Chips and a can', p:250, plus:true},
+    {n:'Make it a meal', d:'Chips and a can', p:300, plus:true},
     {n:'Make it a cheeseburger', p:100, plus:true},
   ],
   dip: {n:'Dip pot', p:75},
