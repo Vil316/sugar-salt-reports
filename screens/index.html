@@ -11,9 +11,11 @@ var s=(location.search.match(/\d/)||[''])[0];
 var plan={'1':[['1',0],['2',11*60]],'2':[['5',0]],'3':[['3',0]],'4':[['4',0]]}[s]; // a third entry = swap with that board every 30 s
 if(!plan){document.body.innerHTML='<div class="pick">Pick this TV\'s screen:<br><a href="?1">1 Breakfast → Chips at 11</a><a href="?2">2 Burgers &amp; drinks</a><a href="?3">3 Build your own</a><a href="?4">4 Pies &amp; potatoes</a></div>'}
 else{
- var fr={};plan.forEach(function(p){[p[0],p[2]].forEach(function(b){if(b&&!fr[b]){var f=document.createElement('iframe');f.src='board.html?'+b;document.body.appendChild(f);fr[b]=f}})});
+ // School lunch (St Paul's): old till prices on every board. Mon-Wed 13:10-14:00, Thu-Fri 12:20-13:10.
+ function lunch(d){var w=d.getDay(),m=d.getHours()*60+d.getMinutes();return (w>=1&&w<=3&&m>=790&&m<840)||((w===4||w===5)&&m>=740&&m<790)}
+ var fr={};plan.forEach(function(p){[p[0],p[2]].forEach(function(b){if(b)[b,b+'L'].forEach(function(x){if(!fr[x]){var f=document.createElement('iframe');f.src='board.html?'+x.replace('L','&L');document.body.appendChild(f);fr[x]=f}})})});
  function pick(){var d=new Date(),m=d.getHours()*60+d.getMinutes(),k=0;plan.forEach(function(p,i){if(m>=p[1])k=i});
-  var p=plan[k],b=p[0];if(p[2]&&Math.floor(d.getTime()/30000)%2)b=p[2];
+  var p=plan[k],b=p[0];if(p[2]&&Math.floor(d.getTime()/30000)%2)b=p[2];if(lunch(d))b+='L';
   for(var x in fr)fr[x].className=x===b?'on':''}
  pick();setInterval(pick,1000);
  // fresh copy once a night (03:00) so price changes arrive; skipped if offline

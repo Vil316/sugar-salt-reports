@@ -179,6 +179,22 @@ var P=PROMOS[q];
 document.getElementById('out').innerHTML='<div class="scr q'+q+'"><div class="hero"><div class="dots">'+P.map(function(){return '<b><u></u></b>'}).join('')+'</div>'+
  P.map(function(p){return '<div class="layer" style="--c:var('+p.c+')">'+STK(p.lab,p.c)+'<h1>'+p.t.map(function(l){return '<span><i>'+l+'</i></span>'}).join('')+'</h1><p>'+p.d+'</p><div class="big">'+(p.from?'<small>FROM</small>':'')+f(p.p,p.plus)+'</div></div>'}).join('')+
  '</div><div class="lists">'+L[q]+'</div></div>';
+
+/* School lunch: board.html?N&L shows the till's old prices (Vilson, 21 Dec 2026). Keys: board|box|name; box = d (deal box), a (extras note), r (list row), h (big panel). */
+(function(){if(!/[?&]L\b/.test(location.search))return;
+var O={'2|r|Chips':'3.00','2|r|Peri Peri Chips':'3.50','2|r|Chips & Cheese':'4.00','2|r|Chips & Curry Sauce':'3.50','2|r|Chips & Gravy':'4.00','2|r|Chips, Cheese & Curry Sauce':'4.50','2|r|Macaroni & Chips':'5.95','2|r|Chicken Curry & Chips':'5.95','2|r|Mince, Gravy & Chips':'6.95','2|r|Steak, Gravy & Chips':'6.95',
+'5|r|Double Burger':'4.95','5|a|Cheeseburger':'+0.50','5|d|Single Burger':'5.95','5|d|Double Burger':'6.95','5|r|Bottle of water':'1.00',
+'3|r|Chips':'4.95','3|a|Extra filling':'+1.00','3|a|Add cheese':'+0.50',
+'4|r|Tuna Mayo':'4.95','4|r|Coronation Chicken':'4.95','4|r|Chicken Tikka':'4.95','4|r|Chicken & Bacon Mayo':'4.95','4|r|Tuna Mayo & Cheese':'5.45','4|a|Or any filling':'4.95','4|a|Extra cheese':'+0.50'};
+document.querySelectorAll('.layer p').forEach(function(p){p.innerHTML=p.innerHTML.replace('meal +2.50','meal +2.00')});
+var H={'2|545':'4.50','5|645':'5.95','5|545':'4.95','4|645':'5.45'};
+function nm(e){return (e&&e.firstChild&&e.firstChild.nodeType===3?e.firstChild.textContent:(e?e.textContent:'')).trim()}
+document.querySelectorAll('.p').forEach(function(p){var row=p.closest('.row'),k;
+ if(row){k=q+'|'+(row.closest('.dealbox')?'d':'r')+'|'+nm(row.querySelector('b'))}
+ else{var b=p.previousElementSibling;while(b&&b.tagName!=='B')b=b.previousElementSibling;if(!b)return;k=q+'|a|'+nm(b)}
+ if(O[k])p.textContent=O[k]});
+document.querySelectorAll('.layer .big').forEach(function(g){var t=g.textContent.replace(/[^0-9]/g,'');var v=H[q+'|'+t];if(!v)return;
+ var sm=g.querySelector('small');g.innerHTML=(sm?sm.outerHTML:'')+v})})();
 </script>
 <script>
 /* Motion. A pure function of time, so it plays live and renders to video the same.
