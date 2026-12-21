@@ -6,7 +6,7 @@ window.MENU = {
       {n:'The Classic', d:'Bacon roll, two rashers', p:245},
       {n:'Fried Egg Roll', p:245},
       {n:'Tattie Scone Roll', p:275},
-      {n:'Bacon & Egg Roll', p:295},
+      {n:'Bacon & Egg Roll', p:345},
       {n:'BLT', d:'Bacon, lettuce, tomato', p:345},
       {n:'Link Sausage Roll', p:350},
       {n:'Lorne Sausage Roll', p:350},
