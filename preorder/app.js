@@ -55,9 +55,12 @@ async function loadMenu() {
   M = await rpc('preorder_menu');
   const [h, mi] = M.now.split(':').map(Number), d = new Date(); d.setHours(h, mi, new Date().getSeconds(), 0);
   skew = d.getTime() - Date.now();
-  SETS = M.sets || {}; SAUCES = M.sauces || [];
+  // School lunch prices (21 Dec 2026): a lunch pre-order, or an order from the shop QR during lunch, pays the old prices.
+  const LP = !HERE || M.lunch_now, lp = x => (LP && x.lunch != null ? x.lunch : x.price);
+  SETS = {}; Object.keys(M.sets || {}).forEach(k => { const st = M.sets[k]; SETS[k] = { ...st, options: (st.options || []).map(o => ({ ...o, price: lp(o) })) }; });
+  SAUCES = M.sauces || [];
   ALL = {};
-  CATS = TABS.map(t => ({ ...t, items: M.items.filter(i => i.tab === t.t).map(i => (ALL[i.id] = { id: i.id, t: t.t, n: i.name, p: i.price, left: i.left, set: i.set, a: i.allergens, m: i.may || [], c: t.c })) })).filter(c => c.items.length);
+  CATS = TABS.map(t => ({ ...t, items: M.items.filter(i => i.tab === t.t).map(i => (ALL[i.id] = { id: i.id, t: t.t, n: i.name, p: lp(i), left: i.left, set: i.set, a: i.allergens, m: i.may || [], c: t.c })) })).filter(c => c.items.length);
   // keep only lines still on the menu
   Object.keys(S.q).forEach(k => { if (!ALL[bid(k)]) delete S.q[k]; });
   if (S.cat >= CATS.length) S.cat = 0;
