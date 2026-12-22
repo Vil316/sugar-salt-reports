@@ -21,7 +21,7 @@ html,body{background:#000;overflow:hidden}
 .layer{position:absolute;inset:0;background:var(--c);color:var(--ink);padding:64px 72px;display:flex;flex-direction:column;will-change:transform}
 .layer .lab{font-family:Mono;font-weight:600;font-size:20px;letter-spacing:.3em;margin-top:auto}
 .layer h1{font-family:Fraunces;font-weight:800;font-size:150px;letter-spacing:-.05em;line-height:.9;margin:22px 0 28px}
-.layer h1 span{display:block;overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em}
+.layer h1 span{display:block;overflow:hidden;padding-bottom:.26em;margin-bottom:-.26em}
 .layer h1 i{display:block;font-style:normal;will-change:transform}
 .layer p{font-size:29px;line-height:1.38;max-width:580px;font-weight:500}
 .layer .big{font-family:Fraunces;font-weight:700;font-size:120px;letter-spacing:-.04em;margin-top:38px;line-height:1;display:flex;align-items:baseline}
@@ -98,7 +98,7 @@ h2.second{margin-top:40px}
 .dealbox .row{border-top:2px solid rgba(18,18,15,.18)!important}
 .row small,.q2 .t:not(.ch) .row small,.q4 .row small,.q5 .row small{font-size:26px!important;color:#bdb7aa}
 .add,.q2 .add,.q2 .ch .add,.q4 .add{font-size:25px!important;color:#d8d2c5}.q5 .add{font-size:25px!important;color:#d8d2c5;white-space:nowrap;padding:12px 14px!important}.q2 .dealbox .row.deal small{font-size:24px!important}.q5 .dealbox .row.deal small{font-size:24px!important}
-.q3 .col:last-child .words{font-size:31px;line-height:1.42}.q3 .col:last-child h2{font-size:62px;margin-bottom:14px}.q3 .col:last-child h2.second{margin-top:30px}.q3 .dealbox{margin-top:30px;padding:18px 28px 12px}.q3 .dealbox .row{padding:8px 0!important}
+.q3 .words{font-size:31px!important;line-height:1.42!important}.q3 .t .row{padding:6px 0!important}.q3 .t h2.second{margin-top:20px!important;margin-bottom:6px!important;font-size:62px}.q3 .t .add{margin-top:14px!important}.q3 .t .row small{font-size:23px}.q3 .col:last-child h2{font-size:62px;margin-bottom:14px}.q3 .col:last-child h2.second{margin-top:30px}.q3 .dealbox{margin-top:30px;padding:18px 28px 12px}.q3 .dealbox .row{padding:8px 0!important}
 </style></head><body>
 <div id="fit"><div id="out"></div></div>
 <script src="data.js"></script>
@@ -139,7 +139,8 @@ var PROMOS={
       {c:'--coral',lab:'NEW',t:['Hash Brown','Burger'],d:'Beef patty, crispy hash brown and cheese',p:595},
       {c:'--amber',lab:'DOUBLE',t:['Double','Burger'],d:'Two 4oz beef patties. Make it a meal +3.00',p:545},
       {c:'--blue',lab:'HOT',t:['Latte'],d:'Or a cappuccino, flat white, americano or mocha. All 2.45',p:245}],
- '3':[{c:'--coral',lab:'MEAL DEAL',t:['Panini','meal'],d:'Any panini + chips + a can or a tea',p:745},
+ '3':[{c:'--coral',lab:'NEW',t:['Cajun','Crunch','Wrap'],d:'Cajun chicken, cheese, hash brown and garlic mayo',p:595},
+      {c:'--coral',lab:'MEAL DEAL',t:['Panini','meal'],d:'Any panini + chips + a can or a tea',p:745},
       {c:'--coral',lab:'YOUR WAY',t:['Your roll,','your way'],d:'Pick a base, one filling, salad and sauce',p:395,from:true},
       {c:'--amber',lab:'TOASTED',t:['Peri Peri','Panini'],d:'Peri peri chicken and melted cheese, toasted',p:495},
       {c:'--green',lab:'YOUR WAY',t:['Make it','a wrap'],d:'Any filling, salad and sauce in a wrap',p:495}],
@@ -172,7 +173,7 @@ var L={
 '5':col('--coral','<h2>Burgers</h2>'+M.burgers.map(nod).map(row).join('')+'<div class="add"><b>Cheeseburger</b> <span class="p">+1.00</span> &nbsp; <b>Dip pot</b> <span class="p">0.75</span></div>'+
     '<div class="dealbox"><h2>Burger meals</h2>'+MEALS.map(drow).join('')+'</div>','t')+
     col('--blue','<h2>Hot drinks</h2>'+HOT.map(row).join('')+'<h2 class="second">Cold drinks</h2>'+row({n:'Cans',p:145})+words(CANS)+row({n:'Bottle of water',p:145}),'t'),
-'3':col('--coral','<h2>Base</h2>'+Y.bases.map(row).join('')+'<div class="add">'+Y.extras.map(ex).join('<br>')+'</div><h2 class="second" style="color:var(--tx)">Salad</h2>'+words(Y.salad),'t')+
+'3':col('--coral','<h2>Base</h2>'+Y.bases.map(row).join('')+row({n:'Cajun Crunch Wrap',hero:1,d:'Cajun chicken, cheese, hash brown, garlic mayo',p:595})+'<div class="add">'+Y.extras.map(ex).join('<br>')+'</div><h2 class="second" style="color:var(--tx)">Salad</h2>'+words(Y.salad),'t')+
     col('--coral','<h2>Filling</h2>'+words(Y.fillings)+'<h2 class="second" style="color:var(--tx)">Sauce</h2>'+words(Y.sauces)+MEALBOX),
 '4':col('--coral','<h2>Pies <span class="p">'+f(M.pies.p)+'</span></h2>'+M.pies.names.map(function(n){return '<div class="row"><div><b>'+n+'</b></div></div>'}).join('')+
     MEALBOX,'t')+
@@ -226,7 +227,7 @@ document.querySelectorAll('.layer .big').forEach(function(g){var t=g.textContent
   var idle=a(done+1.2,1);lab.style.transform='rotate('+(Math.sin(v*1.1)*1.6*idle).toFixed(2)+'deg)';
   var nud=Math.max(0,Math.sin((v-done-1.2)*2.6))*idle*10;lab.querySelector('.ul').style.transform='translate('+(-nud).toFixed(1)+'px,'+(nud).toFixed(1)+'px)';
   lab.querySelector('.ul path').style.transform='translate('+nud.toFixed(1)+'px,'+(-nud).toFixed(1)+'px)'}else if(SV==='H'){lab.style.transform='';sv.style.transform='translate('+((1-la)*300).toFixed(1)+'px,'+(-(1-la)*300).toFixed(1)+'px) rotate(45deg)'}else if(SV==='E'){sv.style.transform='rotate('+(v*8).toFixed(2)+'deg)';lab.lastChild.style.transform=''}else if(SV==='C'||SV==='D'){sv.style.transform='';lab.style.transform='scale('+(0.4+0.6*la).toFixed(3)+') rotate('+(Math.sin(v*1.6)*4).toFixed(2)+'deg)'}else sv.style.transform='rotate('+(v*(SV==='B'?20:14)).toFixed(2)+'deg)';
-   [].forEach.call(ii,function(s,i){s.style.transform='translateY('+((1-a(.6+i*.13,.95))*110).toFixed(1)+'%)'});
+   [].forEach.call(ii,function(s,i){s.style.transform='translateY('+((1-a(.6+i*.13,.95))*140).toFixed(1)+'%)'});
    var d=a(1.05);p.style.opacity=d.toFixed(3);p.style.transform='translateY('+((1-d)*18).toFixed(1)+'px)';
    var e=a(1.25,.9);b.style.opacity=e.toFixed(3);b.style.transform='translateX('+((1-e)*-40).toFixed(1)+'px)';
  }
