@@ -12,7 +12,15 @@ var plan={'1':[['4',0]],'2':[['3',0]],'3':[['1',0],['2',11*60]],'4':[['5',0]]}[s
 if(!plan){document.body.innerHTML='<div class="pick">Pick this TV\'s screen:<br><a href="?1">1 Pies &amp; potatoes</a><a href="?2">2 Build your own</a><a href="?3">3 Breakfast → Chips at 11</a><a href="?4">4 Burgers &amp; drinks</a></div>'}
 else{
  // School lunch (St Paul's): old till prices on every board. Mon-Wed 13:10-14:00, Thu-Fri 12:20-13:10.
- function lunch(d){var w=d.getDay(),m=d.getHours()*60+d.getMinutes();return (w>=1&&w<=3&&m>=790&&m<840)||((w===4||w===5)&&m>=740&&m<790)}
+ // One-off days (half day 23 Dec 2026: 12:00-13:00) come from the till's database (lunch_days, via menu_get), checked every
+ // 5 minutes and kept for offline; DAYS is the built-in copy. [from, to] in minutes, or null = no school lunch that day.
+ var DAYS={'2026-12-23':[720,780]};try{var c=JSON.parse(localStorage.getItem('ss-lunchdays')||'{}');for(var k in c)DAYS[k]=c[k]}catch(e){}
+ function getDays(){if(!window.fetch)return;fetch('https://pubrkjkhjfvtoxmvoclu.supabase.co/rest/v1/rpc/menu_get',{method:'POST',headers:{apikey:'sb_publishable_FngnHUpUDsnC29QFyawY-g_VPfZFenx','Content-Type':'application/json'},body:'{}'})
+  .then(function(r){return r.json()}).then(function(m){if(m&&m.lunchdays){for(var k in m.lunchdays)DAYS[k]=m.lunchdays[k];try{localStorage.setItem('ss-lunchdays',JSON.stringify(m.lunchdays))}catch(e){}}}).catch(function(){})}
+ getDays();setInterval(getDays,300000);
+ function lunch(d){var w=d.getDay(),m=d.getHours()*60+d.getMinutes(),k=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
+  if(Object.prototype.hasOwnProperty.call(DAYS,k)){var x=DAYS[k];return !!x&&m>=x[0]&&m<x[1]}
+  return (w>=1&&w<=3&&m>=790&&m<840)||((w===4||w===5)&&m>=740&&m<790)}
  var fr={};plan.forEach(function(p){[p[0],p[2]].forEach(function(b){if(b)[b,b+'L'].forEach(function(x){if(!fr[x]){var f=document.createElement('iframe');f.src='board.html?'+x.replace('L','&L');document.body.appendChild(f);fr[x]=f}})})});
  function pick(){var d=new Date(),m=d.getHours()*60+d.getMinutes(),k=0;plan.forEach(function(p,i){if(m>=p[1])k=i});
   var p=plan[k],b=p[0];if(p[2]&&Math.floor(d.getTime()/30000)%2)b=p[2];if(lunch(d))b+='L';
