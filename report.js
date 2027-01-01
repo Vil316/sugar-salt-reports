@@ -180,6 +180,8 @@
       .catch(function () { })
       .then(function () { pl.busy = false; if (st.rows) render(); });
   }
+  /* One-off changes to the bills, [day, pence off, why]: e.g. December 2026 counts as half a month (Vilson, 1 Jan) */
+  function billsOff(c, a0, b0) { return (c.adjust || []).reduce(function (s, x) { return s + (x[0] >= a0 && x[0] < b0 && x[0] >= c.start ? x[1] : 0); }, 0); }
   /* Week and Month (19 Dec, Vilson): the whole period's costs first (every Mon-Sat of it: bills, boss, shopping so far,
      1.2% on card so far), then how much shop sales have covered, then what's left for him against his wage target.
      Same rules as the sheet's Profit & loss tab. Day keeps the day-by-day sum below. */
@@ -195,7 +197,7 @@
     c.buys.forEach(function (b) { if (b[0] >= a0 && b[0] < b0 && b[0] >= c.start) { bought += b[1]; buyN++; } });
     (c.payouts || []).forEach(function (x) { if (x[0] >= a0 && x[0] < b0 && x[0] >= c.start) pay += x[1]; });
     var app = ['uberD', 'uberC', 'jeD', 'jeC'].reduce(function (s, k) { return s + (r[k] || 0); }, 0);
-    var bills = c.weekly.reduce(function (s, w) { return s + w[1]; }, 0) * days / 6;
+    var bills = c.weekly.reduce(function (s, w) { return s + w[1]; }, 0) * days / 6 - billsOff(c, a0, b0);
     var fees = Math.max(0, r.card - (r.online || 0)) * c.cardPct / 100;
     var boss = ((days - hol) * c.bossTerm + hol * c.bossHol) / 6, wage = Math.round(c.wage * days / 6);
     var costs = Math.round(bills + fees + boss + bought); bills = Math.round(bills); fees = Math.round(fees); boss = Math.round(boss);
@@ -230,7 +232,7 @@
     if (!days && !bought) return '';
     var app = ['uberD', 'uberC', 'jeD', 'jeC'].reduce(function (s, k) { return s + (r[k] || 0); }, 0);
     var shopCard = Math.max(0, r.card - (r.online || 0));
-    var over = Math.round(c.weekly.reduce(function (s, w) { return s + w[1]; }, 0) * days / 6 + shopCard * c.cardPct / 100);
+    var over = Math.round(c.weekly.reduce(function (s, w) { return s + w[1]; }, 0) * days / 6 + shopCard * c.cardPct / 100 - billsOff(c, a0, iso(addDays(Math.min(end, addDays(p.b, -1)), 1))));
     /* 19 Dec: Uber Eats and Just Eat are left out of profit (sales and commission) until Vilson has their invoices, as in the sheet */
     var shop = r.total - app, pay = 0;
     (c.payouts || []).forEach(function (x) { if (x[0] >= a0 && x[0] < b0 && x[0] >= c.start) pay += x[1]; });
